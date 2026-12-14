@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, dialog, desktopCapturer, powerMonitor, systemPreferences, clipboard, ipcMain, nativeImage, nativeTheme, safeStorage, session, shell, webContents } = require('electron');
 const { createNews } = require('./news.cjs');
 const {createDiskWeather} = require('./weather.cjs');
+const {watchImageCopy} = require('./image-copy.cjs');
 const { createDownloads } = require('./downloads.cjs');
 const { randomUUID } = require('node:crypto');
 const {createGate} = require('./verification.cjs');
@@ -297,7 +298,12 @@ function configureGuests(host) {
     applyRTC(guest);
     guest.once('destroyed', () => guestOwners.delete(id));
     const send = command => { if (!host.isDestroyed()) host.send('shell-command', command); };
-    if (!isPeek) {siteShield.watch(guest);watchProductivity(guest,send);watchInline(guest)}
+    if (!isPeek) {
+      siteShield.watch(guest);
+      watchProductivity(guest,send);
+      watchInline(guest);
+      watchImageCopy(guest,host,Menu,BrowserWindow);
+    }
     guest.setWindowOpenHandler(({ url, referrer }) => {
       if (/^zoom(?:mtg|us):/i.test(url)) {
         if (!isPeek) requestZoom(guest, url, referrer?.url || guest.getURL());

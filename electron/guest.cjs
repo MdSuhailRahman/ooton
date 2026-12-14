@@ -75,10 +75,85 @@ function watchReader(emit) {
   else window.addEventListener('DOMContentLoaded', observe, {once: true});
 }
 
+// Only the shell draws the button. The page keeps its own click and link behavior.
+function watchImageCopy(emit) {
+  let current, timer, serial = 0;
+  function reset() {
+    if (!current) return;
+    clearTimeout(timer);
+    if (current.token) emit('image-hover', null);
+    current = undefined;
+  }
+  function stillMatches(hit) {
+    const {image, source, x, y} = hit;
+    if (document.hidden || !image.isConnected || !image.complete || !image.naturalWidth ||
+        (image.currentSrc || image.src) !== source) return false;
+    let node = document.elementFromPoint(x,y);
+    while (node?.shadowRoot) {
+      const child = node.shadowRoot.elementFromPoint(x,y);
+      if (!child || child === node) break;
+      node = child;
+    }
+    return node === image;
+  }
+  function show() {
+    if (!current || !stillMatches(current) || !innerWidth || !innerHeight) return reset();
+    const rect = current.image.getBoundingClientRect();
+    const left = Math.max(0,rect.left), top = Math.max(0,rect.top);
+    const right = Math.min(innerWidth,rect.right), bottom = Math.min(innerHeight,rect.bottom);
+    if (right-left < 44 || bottom-top < 44) return reset();
+    current.token = performance.timeOrigin + '-' + (++serial);
+    emit('image-hover', {token:current.token, left:left/innerWidth, top:top/innerHeight,
+      right:right/innerWidth, bottom:bottom/innerHeight});
+  }
+  window.addEventListener('pointermove', event => {
+    if (!event.isTrusted) return;
+    if (event.buttons || event.pointerType !== 'mouse' || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey) return reset();
+    const image = event.composedPath()[0];
+    if (!(image instanceof HTMLImageElement) || !image.complete || !image.naturalWidth) return reset();
+    const source = image.currentSrc || image.src;
+    const x = event.clientX, y = event.clientY;
+    if (current?.image === image && current.source === source && !current.exited) {
+      current.x = x;
+      current.y = y;
+      return;
+    }
+    reset();
+    current = {image, source, x, y};
+    timer = setTimeout(show, 200);
+  }, {capture:true, passive:true});
+  window.addEventListener('pointerout', event => {
+    if (!event.isTrusted || !current) return;
+    if (!current.token || event.relatedTarget) return reset();
+    // Entering a shell control leaves the guest. Retain the hit until a
+    // different target is hovered, so moving to the button can complete.
+    current.exited = true;
+    emit('image-exit', current.token);
+  }, true);
+  for (const type of ['scroll','resize','pointerdown','pointercancel','pagehide','dragstart']) {
+    window.addEventListener(type, reset, {capture:true, passive:true});
+  }
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || event.key === 'Alt') reset();
+  }, true);
+  document.addEventListener('visibilitychange', reset);
+  ipcRenderer.on('copy-hovered-image', async (_event, token) => {
+    const hit = current;
+    if (!hit?.token || hit.token !== token) return;
+    let ok = false;
+    try {
+      if (stillMatches(hit)) ok = await ipcRenderer.invoke('copy-guest-image', hit.x, hit.y);
+    } catch { /* A detached tab cannot copy. */ }
+    if (hit === current) emit('image-copy-result', {token,ok});
+  });
+}
+
 // Runs only in the isolated world of the main frame of a guest. No APIs are exported to pages.
 if (process.isMainFrame) {
   const emit = (channel, value) => ipcRenderer.sendToHost(channel, value);
   watchReader(emit);
+  watchImageCopy(emit);
   let position = null;
   let link = null;
   let atEdge = false;

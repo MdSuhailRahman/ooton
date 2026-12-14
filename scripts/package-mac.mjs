@@ -26,7 +26,7 @@ if (notary && identity === '-') throw Error('Notarization requires a Developer I
 if (feed && !notary) throw Error('Notarize the release before enabling its update feed.')
 const timestamp = identity === '-' ? '--timestamp=none' : '--timestamp'
 const archiveName = 'OOton-mac-arm64.zip'
-const runtimeFiles = ['main.cjs','local-html.cjs','mac-updates.cjs','profiles.cjs','profile-runtime.cjs','personal-photos.cjs', 'site-media.cjs','privacy-shield.cjs','dangerous-sites.cjs','privacy-preload.cjs','private-navigation.cjs','favorite-icons.cjs','zoom-links.cjs','windows-vault.cjs','vault-prompt.html','vault-prompt.cjs', 'tab-url.cjs', 'preview-tabs.cjs', 'preload.cjs', 'guest.cjs','inline-logins.cjs', 'vault.cjs', 'downloads.cjs', 'news.cjs','verification.cjs','passkeys.cjs','device-auth.cjs','forecast.mjs','weather.cjs','qwen-screen.cjs','ocr-worker.cjs','qwen_reply.py','qwen_cpu.py']
+const runtimeFiles = ['main.cjs','local-html.cjs','mac-updates.cjs','profiles.cjs','profile-runtime.cjs','personal-photos.cjs','image-copy.cjs', 'site-media.cjs','privacy-shield.cjs','dangerous-sites.cjs','privacy-preload.cjs','private-navigation.cjs','favorite-icons.cjs','zoom-links.cjs','windows-vault.cjs','vault-prompt.html','vault-prompt.cjs', 'tab-url.cjs', 'preview-tabs.cjs', 'preload.cjs', 'guest.cjs','inline-logins.cjs', 'vault.cjs', 'downloads.cjs', 'news.cjs','verification.cjs','passkeys.cjs','device-auth.cjs','forecast.mjs','weather.cjs','qwen-screen.cjs','ocr-worker.cjs','qwen_reply.py','qwen_cpu.py']
 
 function run(tool, args) {
   execFileSync(tool, args, { stdio: 'inherit' })

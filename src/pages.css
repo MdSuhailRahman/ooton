@@ -45,3 +45,17 @@
 [data-theme="obsidian"] .np-error small { color: #91978d; }
 [data-theme="obsidian"] .np-error :is(button,a) { background: #353933; color: #eff0eb; border-color: #ffffff1e; }
 [data-theme="obsidian"] .np-offline { color: #c4c9c0; border-color: #60665d; }
+
+/* The control sits in the active browser pane, outside the site's DOM. */
+.np-copy-image {
+  position:absolute; z-index:6; display:inline-flex; align-items:center; justify-content:center;
+  box-sizing:border-box; gap:5px; height:28px; min-width:28px; padding:0 6px;
+  border:1px solid #ffffff52; border-radius:999px; background:rgba(12,15,22,.78);
+  color:white; box-shadow:0 2px 9px #0003; backdrop-filter:blur(14px) saturate(150%);
+  font:550 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif; white-space:nowrap;
+  cursor:pointer; -webkit-app-region:no-drag;
+}
+.np-copy-image:has(span) { padding-inline:10px; }
+.np-copy-image:hover { background:rgba(12,15,22,.94); border-color:#ffffff8c; }
+.np-copy-image:focus-visible { outline:2px solid white; outline-offset:1px; box-shadow:0 0 0 4px #146fda; }
+.np-copy-image:active { background:#26384e; }

@@ -9,11 +9,98 @@ interface Guest extends HTMLElement {
   canGoForward():boolean
   goBack():void
   goForward():void
-  send(channel:string,...args:unknown[]):void
+  send(channel:string,...args:unknown[]):Promise<void>
 }
 type Anchor={token:number;origin:string;x:number;top:number;bottom:number}
 type Menu=Anchor&{rows:SavedLogin[];method:string}
 type Message=Event&{channel:string;args:unknown[]}
+
+type ImageAnchor={token:string;left:number;top:number;right:number;bottom:number}
+function ImageCopyButton({host}:{host:RefObject<HTMLDivElement|null>}){
+  const [anchor,setAnchor]=useState<ImageAnchor>(),[status,setStatus]=useState('')
+  const button=useRef<HTMLButtonElement>(null)
+  const pending=useRef<string|undefined>(undefined)
+  const leaveTimer=useRef<number|undefined>(undefined)
+  function close(){
+    window.clearTimeout(leaveTimer.current)
+    pending.current=undefined
+    setAnchor(undefined)
+    setStatus('')
+  }
+  function leave(){
+    window.clearTimeout(leaveTimer.current)
+    leaveTimer.current=window.setTimeout(()=>{
+      if(!button.current?.matches(':hover,:focus-visible'))close()
+    },180)
+  }
+  useEffect(()=>{
+    const view=host.current?.querySelector<Guest>('webview')
+    if(!view)return
+    const receive=(event:Event)=>{
+      const {channel,args}=event as Message
+      if(channel==='image-hover'){
+        close()
+        const data=args[0] as ImageAnchor|null
+        if(data&&typeof data.token==='string'&&data.left<data.right&&data.top<data.bottom&&
+          [data.left,data.top,data.right,data.bottom].every(n=>Number.isFinite(n)&&n>=0&&n<=1))setAnchor(data)
+      }else if(channel==='image-exit'){
+        if(args[0]===button.current?.dataset.token)leave()
+      }else if(channel==='image-copy-result'){
+        const result=args[0] as {token:string;ok:boolean}
+        if(pending.current&&pending.current===result?.token){
+          pending.current=undefined
+          setStatus(result.ok?'Copied':'Try again')
+        }
+      }
+    }
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')close()}
+    view.addEventListener('ipc-message',receive)
+    view.addEventListener('did-start-navigation',close)
+    view.addEventListener('destroyed',close)
+    window.addEventListener('blur',close)
+    window.addEventListener('keydown',escape)
+    return ()=>{
+      window.clearTimeout(leaveTimer.current)
+      view.removeEventListener('ipc-message',receive)
+      view.removeEventListener('did-start-navigation',close)
+      view.removeEventListener('destroyed',close)
+      window.removeEventListener('blur',close)
+      window.removeEventListener('keydown',escape)
+    }
+  },[host])
+  useEffect(()=>{
+    if(!status)return
+    const timer=window.setTimeout(()=>setStatus(''),1500)
+    return ()=>window.clearTimeout(timer)
+  },[status])
+  const slot=host.current
+  if(!anchor||!slot)return null
+  const width=slot.clientWidth*(anchor.right-anchor.left),height=slot.clientHeight*(anchor.bottom-anchor.top)
+  if(width<40||height<40)return null
+  const label=status||'Copy Image'
+  // Respect the floating toolbar and tab strip without leaving the visible image.
+  const top=slot.clientHeight*anchor.top+6
+  const right=slot.clientWidth*(1-anchor.right)+6
+  const maxTop=slot.clientHeight*anchor.bottom-34
+  const maxRight=slot.clientWidth*(1-anchor.left)-(width<130?34:120)
+  return <button type="button" ref={button} className="np-copy-image" data-token={anchor.token}
+    style={{top:`max(${top}px, min(var(--island-top-clearance,0px), ${maxTop}px))`,
+      right:`max(${right}px, min(var(--pane-right-clearance,0px), ${maxRight}px))`}}
+    title={label} aria-label={label} aria-live="polite"
+    onPointerEnter={()=>window.clearTimeout(leaveTimer.current)} onPointerLeave={leave} onBlur={leave}
+    onMouseDown={e=>e.preventDefault()} onClick={async e=>{
+      if(!e.nativeEvent.isTrusted||pending.current)return
+      const view=slot.querySelector<Guest>('webview')
+      if(!view)return close()
+      pending.current=anchor.token
+      setStatus('')
+      try{await view.send('copy-hovered-image',anchor.token)}
+      catch{if(pending.current===anchor.token)close()}
+    }}>
+    <Icon name={status==='Copied'?'check':'copy'} size={14}/>
+    {width>=130&&<span>{label}</span>}
+  </button>
+}
 
 export default function GuestControls({host,favicon,onSwipe}:{host:RefObject<HTMLDivElement|null>;favicon?:string;onSwipe?(dir:'back'|'forward'):boolean}){
   const [menu,setMenu]=useState<Menu>(),[offer,setOffer]=useState<InlineOffer>(),[active,setActive]=useState(-1)
@@ -99,6 +186,7 @@ export default function GuestControls({host,favicon,onSwipe}:{host:RefObject<HTM
   const h=host.current?.clientHeight??0,w=host.current?.clientWidth??0
   const above=menu && h*(1-menu.bottom)<75 && menu.top>.5
   return <>
+    {!menu&&!offer&&<ImageCopyButton host={host}/>}
     {menu&&<div className="inline-logins" role="listbox" aria-label="Saved logins for this site"
       style={{left:Math.max(4,Math.min(w*menu.x,w-264)),...(above?{bottom:h*(1-menu.top)+4,maxHeight:Math.min(200,h*menu.top-8)}:{top:Math.max(0,h*menu.bottom)+4,maxHeight:Math.max(40,Math.min(200,h*(1-menu.bottom)-8))})}}>
       {menu.rows.map((row,i)=><button key={row.id} role="option" aria-selected={i===active} onMouseDown={e=>e.preventDefault()} onClick={()=>void fill(i)}>

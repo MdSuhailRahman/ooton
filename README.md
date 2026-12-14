@@ -1,8 +1,8 @@
-# OOton 1.2.2
+# OOton 1.2.3
 
 OOton is a desktop browser built with React, TypeScript, CSS and Electron.
 
-Add your own wallpapers and profile pictures. The photo grid adapts to the width of the settings window, and the selected image gets a visible outline.
+Copy an image from a webpage with the hover button or the context menu. The browser checks which image is under the pointer before copying it.
 
 ## Explore the CSS
 
