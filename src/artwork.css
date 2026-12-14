@@ -1,0 +1,8 @@
+.lens-mark:where(:not(.clover-lens)){display:block;width:52px;height:52px;flex:none;background:currentColor;mask:url('/art/ooton-compact.svg') center/contain no-repeat;}
+.clover-anchor-mark{display:block;width:18px;height:18px;background:currentColor;mask:url('/art/ooton-compact.svg') center/contain no-repeat;}
+.spine-logo .lens-mark{width:19px;height:19px;}
+
+.site-favicon{object-fit:contain;}
+.start-mark,.start-monogram{display:block;flex:none;width:26px;height:26px;}
+.start-monogram{position:relative;display:grid;place-items:center;color:#263e43;font-weight:650;}
+.start-monogram img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fafbf8;border-radius:5px;}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101314">
+  <meta name="description" content="Download OOton, a desktop browser with Liquid Glass tabs, 50:50 Split View, and a keyboard-first command palette.">
+  <title>Download OOton</title>
+  <link rel="icon" href="assets/ooton-glass.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="opening.css">
+  <script defer src="opening.js"></script>
+  <script defer src="release.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="mast"><a class="brand" href="#download" aria-label="OOton home">OOton</a><nav aria-label="Main navigation"><a href="#preview">Preview</a><a href="#install">Install guide</a></nav></header>
+  <main>
+    <section id="download" class="showcase" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">Download <br>OOton<span>.</span></h1>
+        <p class="lead">Keep two pages in view, switch tabs from the edge, and find your way back with Spotlight.</p>
+        <div class="actions">
+          <a class="primary" id="download-link" aria-disabled="true"><span aria-hidden="true">↓</span><span id="download-label">Checking release…</span></a>
+          <details id="platforms"><summary>Other platforms</summary><div class="choices"><button type="button" data-os="mac">Mac <small>Apple silicon</small></button><button type="button" data-os="windows">Windows <small>x64</small></button></div></details>
+        </div>
+        <p id="release-info" class="meta" aria-live="polite"></p>
+        <noscript>Enable JavaScript to select your download and see its verified checksum.</noscript>
+      </div>
+      <div id="preview" class="exhibit" aria-label="Interactive browser preview">
+        <div class="browser" id="browser-preview" data-mode="new">
+          <div class="preview-toolbar" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span><span class="address" id="demo-address">ooton://newtab</span></div>
+          <div class="scene" aria-hidden="true"><div class="left-pane"></div><div class="right-pane"></div><div class="pane-labels"><span>Venice</span><span>Kyoto</span></div></div>
+          <img class="glass-logo" src="assets/ooton-glass.png" alt="Interlocking glass OO rings above the frosted ton wordmark">
+          <div class="launch-reveal" aria-hidden="true" hidden>
+            <div class="launch-veil"></div>
+            <div class="launch-signature">
+              <div class="launch-rings">
+                <img class="launch-ring-left" src="assets/ooton-ring-left.png" width="949" height="533" alt="">
+                <img class="launch-ring-right" src="assets/ooton-ring-right.png" width="949" height="533" alt="">
+              </div>
+              <div class="launch-impact"><img src="assets/ooton-ton.png" width="484" height="204" alt=""></div>
+            </div>
+          </div>
+          <span class="micro-spine" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="spotlight" hidden>
+            <label for="demo-query">Spotlight</label>
+            <input id="demo-query" type="search" autocomplete="off" placeholder="Search preview tabs">
+            <div id="demo-results" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="preview-switch" role="group" aria-label="Choose a feature to preview">
+          <button type="button" data-demo="new" aria-pressed="true">New Tab</button><button type="button" data-demo="split" aria-pressed="false">Split View</button><button type="button" data-demo="spotlight" aria-pressed="false">Spotlight</button>
+        </div>
+        <div class="opening-action"><button type="button" id="replay-opening" aria-controls="browser-preview">Replay opening animation</button></div>
+        <p id="demo-caption" aria-live="polite">The OOton start page, with your tabs tucked along the right edge.</p>
+      </div>
+    </section>
+    <section class="support" aria-label="Install and verify">
+      <details id="install"><summary>Install OOton <span aria-hidden="true">＋</span></summary><ol id="install-steps"></ol></details>
+      <details id="verify"><summary>Verify your download <span aria-hidden="true">＋</span></summary><div class="verification"><p id="hash-label">SHA-256</p><code id="checksum"></code></div></details>
+    </section>
+  </main>
+  <footer><span>OOton</span><span>Wallpaper photography by <a href="https://polyhaven.com/a/venice_sunset">Greg Zaal</a></span></footer>
+</body>
+</html>

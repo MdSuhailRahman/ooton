@@ -1,0 +1,55 @@
+.np-pane:has(>.ultra-stage) {
+  --ultra-top:var(--island-top-clearance,0px);
+  --ultra-left:var(--pane-left-clearance,0px);
+  --ultra-right:var(--pane-right-clearance,0px);
+}
+.ultra-stage {
+  position:absolute;inset:0;container-type:inline-size;overflow:hidden;
+  background:linear-gradient(135deg,#5f6cff,#d9468d);color:#121212;color-scheme:light;
+  font:14px/1.3 Arial,sans-serif;
+}
+.ultra-stage button,.ultra-stage input {font:inherit}
+.ultra-stage button {border:0;cursor:pointer;color:inherit}
+.ultra-stage :is(button,input):focus-visible {outline:3px solid #23255e;outline-offset:2px}
+.ultra-stage :is(.ultra-side,.ultra-nav) {border:1px solid #ffffff38;border-radius:18px;background:#ffffff15;backdrop-filter:blur(25px)}
+.ultra-side {position:absolute;top:calc(var(--ultra-top) + 5px);bottom:10px;left:calc(var(--ultra-left) + 10px);width:60px;display:flex;flex-direction:column;gap:12px;padding:10px 4px;align-items:center}
+.ultra-side button,.ultra-nav button {display:grid;place-items:center;background:transparent;border-radius:12px}
+.ultra-side button {width:44px;height:48px}
+.ultra-side svg,.ultra-ig {display:block;width:26px;height:26px}
+.ultra-ig {background:radial-gradient(circle at 22% 92%,#ffcf53,#ef3c5d 55%,#773dc3 90%);border-radius:6px}
+.ultra-ig svg {fill:none;stroke:white;stroke-width:1.8}
+.ultra-side button:hover {background:#ffffff3b}
+.ultra-nav {position:absolute;top:calc(var(--ultra-top) + 14px);left:calc(var(--ultra-left) + 90px);right:calc(var(--ultra-right) + 20px);display:flex;align-items:center;gap:10px;padding:10px}
+.ultra-nav button {width:42px;height:42px;background:#ffffff20;color:white;font-size:18px}
+.ultra-nav button:disabled {opacity:.56;cursor:default}
+.ultra-nav label {flex:1;min-width:0;text-align:center}
+.ultra-stage input {background:white;border:0;border-radius:30px;padding:0 14px;color:#171717}
+.ultra-stage input::placeholder {color:#696969;opacity:1}
+.ultra-nav input {width:70%;height:40px}
+.ultra-launcher {position:absolute;top:calc(var(--ultra-top) + 154px);left:calc(var(--ultra-left) + 90px);right:calc(var(--ultra-right) + 20px);bottom:54px;overflow:auto;display:flex;align-items:center;flex-direction:column;gap:24px}
+.ultra-launcher form,.ultra-dial {display:flex;justify-content:center;align-items:center;gap:15px;max-width:100%}
+.ultra-launcher form {width:100%}
+.ultra-launcher input {width:min(420px,54%);min-width:0;height:44px}
+.ultra-launcher button {width:55px;height:55px;flex:none;border-radius:50%;display:grid;place-items:center;background:white}
+.ultra-launcher button:hover {background:#f0f0ff}
+.ultra-dial {flex-wrap:wrap;padding:2px;gap:18px}
+.ultra-launcher svg {display:block;width:26px;height:26px}
+.ultra-plus {border-radius:50%;width:26px;height:26px;background:#050505;color:white;font-size:24px;line-height:25px}
+.ultra-add button {width:auto;height:36px;border-radius:18px;padding-inline:16px}
+.ultra-stage .ultra-return {position:absolute;right:calc(var(--ultra-right) + 12px);bottom:9px;max-width:calc(100% - var(--ultra-left) - var(--ultra-right) - 28px);padding:7px 12px;border-radius:18px;font:500 11px/1.2 -apple-system,sans-serif;color:white;background:#32264c80;backdrop-filter:blur(14px);box-shadow:inset 0 1px 1px #ffffff70,0 2px 9px #29113838}
+.ultra-error {position:absolute;bottom:38px;right:calc(var(--ultra-right) + 12px);background:white;padding:4px 9px;border-radius:8px}
+.ultra-stage ~ .np-webpage {top:calc(var(--ultra-top) + 88px);left:calc(var(--ultra-left) + 85px);right:calc(var(--ultra-right) + 12px);bottom:46px;border-radius:12px}
+@container (max-width:640px) {
+  .ultra-side {width:40px;left:calc(var(--ultra-left) + 4px);padding:6px 0;gap:4px}
+  .ultra-side button {width:34px;height:38px}
+  .ultra-nav,.ultra-launcher {left:calc(var(--ultra-left) + 50px);right:calc(var(--ultra-right) + 5px)}
+  .ultra-nav {padding:5px;gap:2px}
+  .ultra-nav button {width:24px;height:32px;font-size:14px}
+  .ultra-nav input {width:100%;height:32px}
+  .ultra-launcher {top:calc(var(--ultra-top) + 100px);gap:14px}
+  .ultra-launcher form,.ultra-dial {gap:6px}
+  .ultra-launcher input {flex:1}
+  .ultra-launcher button {width:36px;height:36px}
+  .ultra-launcher .ultra-add button {width:auto}
+}
+@media(max-width:767px){.ultra-stage ~ .np-webpage {left:50px;right:5px;top:64px}}

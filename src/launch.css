@@ -1,0 +1,37 @@
+.launch-reveal {
+  position:absolute; inset:0; z-index:2; display:grid; place-items:center;
+  pointer-events:none; user-select:none; background-position:center; background-size:cover;
+  animation:launch-dismiss calc(var(--launch-duration) - 300ms) ease-out 300ms both;
+}
+.launch-veil {
+  position:absolute; inset:0; background:rgb(26 32 38 / 16%);
+  animation:launch-focus calc(var(--launch-duration) - 210ms) ease-out 210ms both;
+}
+.launch-reveal[data-backdrop="Obsidian Studio"] {background-color:#0a0b0e}
+.launch-reveal[data-backdrop="Adaptive Glass"] .launch-veil {background:var(--chrome-glass)}
+.launch-signature {position:relative;width:clamp(140px,18vw,230px);display:grid;justify-items:center;gap:10px}
+.launch-rings {display:grid;width:100%}
+.launch-rings img {grid-area:1/1;display:block;width:100%;height:auto}
+.launch-ring-left {transform-origin:32% 55%;
+  animation:launch-jiggle calc(var(--launch-duration) - 230ms) ease-out 210ms both}
+.launch-ring-right {transform-origin:68% 55%;
+  animation:launch-jiggle calc(var(--launch-duration) - 230ms) ease-out 230ms both}
+.launch-impact {width:51%;animation:launch-impact calc(var(--launch-duration) - 210ms) ease-out 210ms both}
+.launch-impact img {display:block;width:100%;height:auto;animation:launch-ton 100ms cubic-bezier(.05,.9,.2,1) 110ms both}
+@keyframes launch-ton {
+  from {opacity:0;transform:translateY(35%) scale(1.12,.92)}
+  to {opacity:1;transform:none}
+}
+@keyframes launch-impact {0%{transform:none}18%{transform:scale(.92,1.04)}48%{transform:scale(1.04,.98)}74%{transform:scaleX(.99)}100%{transform:none}}
+@keyframes launch-jiggle {0%,100%{transform:rotate(0)}22%{transform:rotate(-1.5deg)}55%{transform:rotate(1deg)}}
+@keyframes launch-focus {from{backdrop-filter:blur(18px)}to{backdrop-filter:blur(0)}}
+@keyframes launch-dismiss {from{opacity:1}to{opacity:0}}
+.launch-reveal:not([data-ready]) {visibility:hidden}
+.launch-reveal:not([data-ready]), .launch-reveal:not([data-ready]) *,
+.launch-reveal[data-still], .launch-reveal[data-still] * {animation:none}
+.launch-reveal[data-still] .launch-veil {backdrop-filter:blur(18px)}
+.launch-segments {max-width:100%;flex-wrap:wrap}
+@media(max-width:670px) {
+  .pref-pair:has(.launch-segments) {flex-wrap:wrap;gap:8px}
+  .launch-segments button {white-space:normal}
+}

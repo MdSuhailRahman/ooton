@@ -1,0 +1,32 @@
+.profile-icon{width:24px;height:24px;box-sizing:border-box;flex:0 0 24px;display:inline-grid;place-items:center;border-radius:50%;color:inherit;background:color-mix(in srgb,var(--profile-color) 17%,transparent);box-shadow:inset 0 0 0 1px var(--profile-color),inset 0 1px 1px #ffffff70;font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+.title-actions .profile-badge{display:inline-grid;place-items:center;padding:0;width:31px}
+dialog.work-dialog.profile-popover{position:fixed;inset:57px 15px auto auto;transform:none;margin:0;width:min(320px,calc(100vw - 30px));max-height:80vh;overflow:auto;box-sizing:border-box;padding:0;border-radius:20px}
+.profile-panel{font:400 13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;padding:18px;max-width:440px;color:inherit}
+.profile-panel h2{font-size:17px;margin:0 0 14px}
+.profile-panel button,.welcome-page button,.profile-replay{color:inherit;font:inherit;cursor:pointer;border:0;background:transparent}
+.profile-panel button:focus-visible,.welcome-page button:focus-visible,.profile-replay:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.profile-list{display:grid;gap:3px;max-height:36vh;overflow:auto}
+.profile-row{display:flex;align-items:center;border-radius:9px}
+.profile-row:hover,.profile-row:has([aria-current=true]){background:color-mix(in srgb,currentColor 8%,transparent)}
+.profile-row button{display:flex;align-items:center;gap:9px;padding:8px}
+.profile-row button:first-child{flex:1;text-align:left;min-width:0}
+.profile-row button span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.profile-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px}
+.profile-actions button,.profile-replay{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:16px;background:color-mix(in srgb,currentColor 9%,transparent)}
+.profile-panel form>label{display:grid;gap:4px}.profile-panel input:not([type=checkbox]){font:inherit;color:inherit;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;padding:8px}
+.profile-panel fieldset{border:0;padding:0;display:flex;gap:3px;margin:12px 0}
+.profile-panel legend{margin-bottom:4px}.profile-panel fieldset button{padding:4px;border-radius:8px}
+.profile-panel [aria-pressed=true]{outline:1px solid currentColor}.profile-swatch i{display:block;border-radius:50%;width:21px;height:21px}.profile-panel form>.profile-check{display:flex;align-items:center}
+
+.profile-replay{margin-left:18px}
+.profile-icon img {display:block;min-width:0;min-height:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.portrait-picker {display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.portrait-picker .profile-icon {width:56px;height:56px;flex-basis:56px;font-size:23px}
+.portrait-picker .profile-icon > svg {width:26px;height:26px}
+.portrait-picker .profile-actions {margin:0;row-gap:3px}
+.portrait-picker .profile-actions button+button {background:transparent;padding:5px 8px;font-size:12px}
+.profile-panel [role="alert"] {color:var(--danger,#bd4848);overflow-wrap:anywhere}
+.profile-panel fieldset {flex-wrap:wrap;min-width:0}
+
+.portrait-picker small {flex-basis:100%;font-size:11px;opacity:.8}
+.profile-panel .portrait-picker input[hidden] {display:none}

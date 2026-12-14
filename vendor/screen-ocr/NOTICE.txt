@@ -1,0 +1,5 @@
+tesseract.js-core 7.0.0, SIMD LSTM build, distributed under the accompanying ENGINE-LICENSE.txt.
+https://github.com/naptha/tesseract.js-core
+
+English recognition weights from tesseract-ocr/tessdata_fast, distributed under DATA-LICENSE.txt.
+https://github.com/tesseract-ocr/tessdata_fast/blob/main/eng.traineddata

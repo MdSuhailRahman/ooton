@@ -1,0 +1,229 @@
+/* New Tab glass has a clear, refracting bevel and a frosted interior. Keeping the
+   two on separate layers lets type and favicons sit above the optics at full resolution. */
+.start-page {
+  --glass-wash: linear-gradient(155deg, #f4f8fcb3 0%, #f0f5f897 48%, #ecf2f794 100%);
+  --glass-tile: linear-gradient(145deg,#f9fcff94,#f0f6fa4f 49%,#e3eef575);
+  --glass-ink: #172933;
+  --glass-secondary: #324954;
+  --glass-line: #24455233;
+  --glass-panel: #edf2f5ee;
+  --glass-rim: #fbffffd6;
+  --glass-depth: #182b383d;
+  --glass-bottom: #effaff70;
+  --glass-ease: 200ms cubic-bezier(.2,.8,.25,1);
+}
+[data-theme="obsidian"] .start-page {
+  --glass-wash: linear-gradient(155deg,#32424c94,#17242eae 53%,#263744a6);
+  --glass-tile: linear-gradient(145deg,#778b9a69,#1f354560 58%,#31455474);
+  --glass-ink: #fbfcfe;
+  --glass-secondary: #e0e8ec;
+  --glass-line: #e2f3ff45;
+  --glass-panel: #25313bea;
+  --glass-rim: #f5fcffc9;
+  --glass-depth: #08141d60;
+  --glass-bottom: #e9f8ff54;
+}
+.spotlight { position: relative; z-index: 5; min-width: 0; }
+.start-search,.start-tile {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--glass-ink);
+  border: 1px solid;
+  border-color: var(--glass-rim) #e8f4ff70 var(--glass-bottom) #f5fbffaf;
+  box-shadow: 0 4px 14px -5px var(--glass-depth), inset 0 -1px 2px #20374827;
+}
+.start-search::before,.start-tile::before,.start-search::after,.start-tile::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.start-search::before,.start-tile::before {
+  z-index: -2;
+  inset: 1px;
+  background: var(--glass-wash);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+.start-search::after,.start-tile::after {
+  z-index: -1;
+  inset: 0;
+  padding: 3px;
+  background: linear-gradient(145deg,#fbffff75,#ffffff0c 29%,#19344428 68%,#fbffff5e);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  backdrop-filter: saturate(155%) contrast(106%);
+}
+@supports (backdrop-filter:url("#test")) {
+  .start-search::after,.start-tile::after { backdrop-filter: var(--optical-edge) saturate(155%) contrast(106%); }
+}
+.start-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 52px;
+  gap: 12px;
+  padding: 0 16px 0 20px;
+  border-radius: 9999px;
+  transition: border-color var(--glass-ease),box-shadow var(--glass-ease);
+}
+.start-search::before {
+  /* Twin arcs at the lip echo the bottom of the clover directly above. */
+  --lip: #f7ffff8c;
+  background:
+    radial-gradient(34px 8px at calc(50% - 16px) -5px,transparent 67%,var(--lip) 78%,transparent 96%),
+    radial-gradient(34px 8px at calc(50% + 16px) -5px,transparent 67%,var(--lip) 78%,transparent 96%),
+    var(--glass-wash);
+}
+.start-search:focus-within::before { --lip: #ffffffd9; }
+.start-search:focus-within {
+  border-top-color: #fff;
+  box-shadow: 0 4px 18px -4px var(--glass-depth), 0 0 0 1.5px var(--glass-ink), inset 0 1px #fff8;
+}
+.start-search > .start-mark { width: 21px; height: 21px; flex: none; }
+.start-page .start-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--glass-ink);
+  caret-color: currentColor;
+  font: 450 15px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing: -.01em;
+}
+.start-search input::placeholder { color: var(--glass-secondary); opacity: 1; }
+.start-search input::-webkit-search-cancel-button { cursor: pointer; }
+.start-search kbd {
+  flex: none;
+  padding: 2px 5px;
+  border: 1px solid var(--glass-line);
+  border-radius: 5px;
+  color: var(--glass-secondary);
+  font: 540 10px/14px -apple-system,BlinkMacSystemFont,sans-serif;
+}
+.suggestion-list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  max-height: min(245px,38cqh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--glass-bottom);
+  border-radius: 16px;
+  background: var(--glass-panel);
+  color: var(--glass-ink);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: 0 8px 28px -8px var(--glass-depth);
+  text-align: left;
+}
+.suggestion-option {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 34px;
+  gap: 10px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  cursor: default;
+}
+.suggestion-option[aria-selected="true"],.suggestion-option:hover { background: var(--glass-line); }
+.suggestion-option > span:not(.start-monogram) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggestion-option :is(.start-monogram,.start-mark) { width: 16px; height: 16px; }
+.suggestion-option small { flex: none; margin-inline-start: auto; font-size: 10.5px; color: var(--glass-secondary); }
+
+.start-page .start-tile {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  padding: 0;
+  color: var(--glass-ink);
+  transition: transform var(--glass-ease),box-shadow var(--glass-ease);
+}
+.start-tile::before { inset: 1px; border-radius: 18px; background: var(--glass-tile); }
+.start-tile::after { padding: 3px; }
+.start-icon-pill { display: grid; place-items: center; color: var(--glass-ink); }
+.start-icon-pill .start-monogram { color: inherit; }
+.start-icon-pill .start-monogram img { background: transparent; }
+.start-icon-pill :is(.start-mark,.start-monogram) {
+  width: 31px;
+  height: 31px;
+  filter: drop-shadow(0 1px 1px #fcffff60);
+}
+.start-tile.start-add::before { opacity: .77; }
+.start-tile.start-add .start-icon-pill { filter: drop-shadow(0 1px 1px #ffffff40); }
+.start-tile:focus-visible,.start-edit-tile:focus-visible { outline: 2px solid var(--glass-ink); outline-offset: 2px; }
+.start-tile:active { transform: translateY(1px); }
+.dial-caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 2px;
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #172730ef;
+  color: #fff;
+  font: 550 10px/12px -apple-system,BlinkMacSystemFont,sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%,3px);
+  pointer-events: none;
+  transition: opacity var(--glass-ease),transform var(--glass-ease);
+}
+.dial-caption small { display: block; font: 500 8px/9px -apple-system,BlinkMacSystemFont,sans-serif; color: #d4e1e9; }
+.start-page .start-edit-tile,.start-page .dial-page {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-panel);
+  color: var(--glass-ink);
+  box-shadow: 0 1px 4px #1021282b;
+}
+.start-edit-tile {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 19px;
+  border-radius: 8px;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--glass-ease);
+}
+.start-edit-tile svg { width: 14px; }
+.dial-page { width: 24px; height: 28px; border-radius: 12px; padding: 0; }
+.start-tile-wrap:focus-within .dial-caption { transform: translate(-50%,0); opacity: 1; }
+.start-tile-wrap:focus-within .start-edit-tile { opacity: 1; pointer-events: auto; }
+@media (hover:hover) {
+  .start-tile-wrap:hover .start-tile:not(:active) {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px -5px var(--glass-depth), inset 0 1px #ffffffe0;
+  }
+  .start-tile-wrap:hover .dial-caption { transform: translate(-50%,0); opacity: 1; }
+  .start-tile-wrap:hover .start-edit-tile { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .start-tile-wrap:hover .start-tile, .start-tile:active { transform: none !important; }
+  .start-page :is(.start-tile,.start-search,.dial-caption,.start-edit-tile) { transition: none; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .start-search::before,.start-tile::before,.suggestion-list { background: var(--paper); backdrop-filter: none; opacity: 1; }
+  .start-search::after,.start-tile::after { display: none; }
+}
+@media (forced-colors:active) {
+  .start-search,.start-page .start-tile,.suggestion-list { border: 1px solid ButtonText; background: Canvas; color: CanvasText; }
+  .start-search::before,.start-search::after,.start-tile::before,.start-tile::after { display: none; }
+  .start-search:focus-within,.start-tile:focus-visible { outline: 2px solid Highlight; }
+}

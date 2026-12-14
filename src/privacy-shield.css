@@ -1,0 +1,8 @@
+.site-shield { font-size:12px; padding:6px 2px 2px; }
+.site-shield .shield-origin { display:block; overflow-wrap:anywhere; font-size:14px; }
+.site-shield p { margin:4px 0 8px; }
+.site-shield h3 { margin:12px 0 3px; color:var(--dim-ink); font-size:11px; font-weight:600; }
+.site-shield .shield-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:30px; }
+.site-shield .shield-row strong { font-variant-numeric:tabular-nums; }
+.site-shield select { font:inherit; color:inherit; background:var(--hover); border:1px solid var(--line); border-radius:6px; padding:3px 5px; }
+.site-shield select option { background:rgb(var(--topglass)); color:var(--ink); }

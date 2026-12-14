@@ -1,0 +1,44 @@
+/* Electron composites live popup WebContentsViews above the renderer. Only these
+   attachment views need a native rectangle that clears the floating controls. */
+.attachment-preview { position: absolute; inset: 0; }
+@media (min-width: 768px) {
+  .attachment-preview {
+    inset: var(--island-top-clearance, 58px) 52px
+      6px var(--pane-left-clearance, 64px);
+  }
+
+  /* A native attachment covers adjacent renderer tooltips. Put this hint under
+     the dock inside its existing left clearance, without resizing the guest. */
+  .browser-shell:has(.np-primary > .attachment-preview) .rail-island .rail-tip {
+    position: fixed;
+    inset: calc(100% + 6px) auto auto 50%;
+    width: max-content;
+    max-width: 60px;
+    transform: translateX(-50%);
+    padding: 4px 3px;
+    border-radius: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  /* Keep the full draggable hit target along the shared split edge. */
+  .np-split .np-primary .attachment-preview { right: 5px; }
+  .np-split .np-secondary .attachment-preview { left: 5px; }
+
+  .browser-shell:has(.tab-spine.expanded) :is(.np-pages:not(.np-split) .np-primary, .np-secondary) .attachment-preview {
+    right: 226px;
+  }
+  .browser-shell:has(.tab-spine.expanded) .np-split .np-primary .attachment-preview {
+    /* At the narrowest right split, its expanded spine can reach the left page. */
+    right: max(5px, calc(min(34vw + 4px, 232px) - 100vw + 100%));
+  }
+  .browser-shell:has(.transfer-pill) .attachment-preview {
+    top: calc(var(--island-top-clearance, 58px) + 54px);
+  }
+}
+
+/* Let browser top-layer menus and modal sheets take input even when Chromium
+   preserves the attachment's original opener in a separate native view. */
+.browser-shell:has(:popover-open, dialog[open]) .attachment-preview { display: none; }

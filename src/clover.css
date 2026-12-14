@@ -1,0 +1,88 @@
+.start-signature .clover-lens {
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.32));
+}
+.clover-lens {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: clamp(112px, 16cqw, 145px);
+  flex: none;
+}
+.brand-loops {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 949 / 533;
+}
+.clover-lens .clover-zone {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.clover-zone:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; z-index: 2; }
+.brand-loops .clover-zone { width: 50%; border-radius: 32%; }
+.brand-glass {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #19212d59);
+  transition: transform 200ms cubic-bezier(.22,1.15,.36,1),filter 180ms ease;
+}
+.brand-loops .brand-glass { position: absolute; inset-block-start: 0; width: 200%; max-width: none; height: 100%; }
+.brand-left .brand-glass { left: 0; transform-origin: 32% 55%; }
+.brand-right .brand-glass { right: 0; transform-origin: 68% 55%; }
+.brand-ton .brand-glass { width: clamp(57px,8.2cqw,74px); height: auto; }
+.clover-zone:is(:hover,:focus-visible) .brand-glass {
+  transform: scale(1.03);
+  filter: brightness(1.12) drop-shadow(0 0 .65px #f4f9ffbb) drop-shadow(0 1px 2px #19212d77);
+}
+.clover-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mask: url('/art/ooton-rings.png') center/contain no-repeat;
+  background: linear-gradient(105deg, transparent 40%, #fff 50%, transparent 60%);
+  background-size: 220% 100%;
+  background-position: 98%;
+  transition: opacity 200ms, background-position 200ms ease-out;
+}
+.clover-lens[data-typing=true] .clover-pulse { opacity: .54; background-position: 50%; }
+.clover-lens[data-busy=true] .clover-pulse { opacity: .65; animation: ring-light 3.8s ease-in-out infinite; }
+@keyframes ring-light { from { background-position: 100%; } to { background-position: 0; } }
+.clover-hint {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgb(29 35 44 / 83%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 2px 8px #08101842;
+  color: #fff;
+  font: 540 11px/1.3 -apple-system,sans-serif;
+  pointer-events: none;
+  transition: opacity 180ms, transform 180ms;
+}
+.brand-ton .clover-hint { bottom: auto; top: calc(100% + 3px); }
+.clover-zone:is(:hover,:focus-visible) .clover-hint { visibility: visible; opacity: 1; transform: translate(-50%,0); }
+@media (prefers-reduced-motion:reduce) {
+  .clover-pulse, .clover-hint, .brand-glass { animation: none !important; transition: none; }
+  .clover-zone:is(:hover,:focus-visible) .brand-glass { transform: none; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .clover-hint { background:#1d232c; backdrop-filter:none; }
+}

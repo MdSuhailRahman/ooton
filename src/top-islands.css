@@ -1,0 +1,138 @@
+@media (min-width: 768px) {
+  .browser-shell {
+    --island-wash: rgba(var(--topglass), calc(.70 + var(--glass-opacity, .76) * .16));
+    --island-edge: #26343e48;
+    --island-rim: #ffffffd9;
+    --island-base: #ffffff48;
+    --island-ambient: #15283529;
+    --island-blur: calc(var(--glass-blur, 32px) * .875);
+  }
+
+  .browser-shell[data-theme="obsidian"] {
+    --island-edge: #e7f1f552;
+    --island-rim: #f4f9ff63;
+    --island-base: #060b1252;
+    --island-ambient: #050a114f;
+  }
+
+  .browser-shell .chrome-island {
+    color: var(--ink);
+    border: .5px solid var(--island-edge);
+    border-radius: var(--island-radius, 9999px);
+    background: var(--island-wash);
+    -webkit-backdrop-filter: blur(var(--island-blur)) saturate(190%);
+    backdrop-filter: blur(var(--island-blur)) saturate(190%);
+    box-shadow: inset 0 1px 0 var(--island-rim), inset 0 -1px 1px var(--island-base),
+      0 2px 4px #00000010, 0 5px 14px -5px var(--island-ambient);
+  }
+
+  /* Equal side tracks keep the address field centered as the weather reading changes. */
+  .browser-shell .titlebar,
+  .browser-shell[data-fullscreen] .titlebar {
+    inset: 0 0 auto;
+    height: 52px;
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(240px, calc(100% - 452px), 620px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    background: transparent;
+    pointer-events: none;
+    -webkit-app-region: no-drag;
+  }
+
+  .browser-shell .titlebar .traffic-space {
+    position: absolute;
+    top: 6px;
+    left: 5px;
+    width: 72px;
+    height: 38px;
+    pointer-events: none;
+  }
+
+  /* The macOS stoplights and this short surrounding area provide a window drag target. */
+  .browser-shell[data-native="true"] .traffic-space {
+    pointer-events: auto;
+    -webkit-app-region: drag;
+  }
+
+  .browser-shell[data-fullscreen] .titlebar .traffic-space {
+    visibility: hidden;
+    pointer-events: none;
+    -webkit-app-region: no-drag;
+  }
+
+  .browser-shell .titlebar .chrome-island {
+    height: 36px;
+    pointer-events: auto;
+  }
+
+  .titlebar .navigation.chrome-island,
+  .titlebar .title-actions.chrome-island {
+    width: max-content;
+    gap: 1px;
+    padding: 0 4px;
+    -webkit-app-region: drag;
+  }
+
+  .titlebar .navigation.chrome-island {
+    grid-column: 1;
+    justify-self: start;
+    margin-left: 68px;
+  }
+
+  .browser-shell[data-fullscreen] .titlebar .navigation { margin-left: 0; }
+
+  .browser-shell .titlebar .address-form {
+    position: relative;
+    inset: auto;
+    transform: none;
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 5px 11px;
+    gap: 7px;
+  }
+
+  .titlebar .address-form input::placeholder,
+  .titlebar .address-form :is(.address-shield, .keyhint) {
+    color: color-mix(in srgb, var(--ink) 80%, var(--dim-ink));
+    opacity: 1;
+  }
+
+  .titlebar .address-form:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .browser-shell .titlebar .title-actions {
+    grid-column: 3;
+    justify-self: end;
+    margin: 0;
+  }
+
+  .titlebar .chrome-island .tool {
+    width: 31px;
+    height: 30px;
+    border-radius: 9999px;
+    -webkit-app-region: no-drag;
+  }
+
+  .titlebar .chrome-island .tool:disabled { opacity: .68; }
+  .titlebar .key-menu, .titlebar .weather-button, .titlebar .address-shield { border-radius: 9999px; }
+  .titlebar .weather-status { margin-right: 0; padding-right: 3px; }
+  .titlebar .weather-button { height: 29px; padding-inline: 5px; }
+  .titlebar :is(.weather-button,.key-menu,.address-shield,.tool):focus-visible { outline-offset: -2px; }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .browser-shell .chrome-island {
+      background: rgb(var(--topglass));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .browser-shell .chrome-island { background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  }
+}

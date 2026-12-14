@@ -1,0 +1,68 @@
+{
+  "name": "ooton-browser",
+  "productName": "OOton",
+  "version": "1.2.2",
+  "description": "OOton desktop browser and mobile web app",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build && node electron/build-assistant.cjs",
+    "start": "electron .",
+    "package:mac": "npm run build && node scripts/package-mac.mjs",
+    "build:pwa": "npm run typecheck && vite build --mode pwa --outDir dist-pwa && node scripts/finish-pwa.mjs",
+    "serve:pwa": "node scripts/serve-pwa.mjs",
+    "test:ui": "node --test tests/ui/*.test.cjs",
+    "package:dmg": "npm run package:mac && python3 scripts/package-dmg.py"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.4.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "saxes": "6.0.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.7",
+    "@types/three": "0.186.0",
+    "electron": "45.7.0",
+    "playwright": "1.62.1",
+    "typescript": "5.6.3",
+    "vite": "6.4.6"
+  },
+  "build": {
+    "dmg": {
+      "title": "OOton",
+      "artifactName": "OOton-${version}.dmg",
+      "format": "UDZO",
+      "background": "build/dmg-background.png",
+      "window": {
+        "width": 540,
+        "height": 340
+      },
+      "iconSize": 76,
+      "iconTextSize": 13,
+      "contents": [
+        {
+          "x": 165,
+          "y": 195,
+          "type": "file"
+        },
+        {
+          "x": 375,
+          "y": 195,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}

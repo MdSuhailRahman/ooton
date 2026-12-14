@@ -1,0 +1,276 @@
+{
+  "stories": [
+    {
+      "id": "30669c1f94dcf6fdb91463e3c5cee098",
+      "url": "https://www.bbc.co.uk/news/articles/cq4gnw481y3mo",
+      "title": "Tech giants agree to 10 rules for AI development after meeting with the King",
+      "published": 1796390240000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "Tech & AI",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/913d/live/3e403c40-efcc-11f1-99a1-253766e7ad8b.jpg",
+      "localImage": "./discover/30669c1f94dcf6fdb91463e3c5cee098.jpg"
+    },
+    {
+      "id": "3c46c8d00262dcdff7878b877a703556",
+      "url": "https://www.bbc.co.uk/news/articles/cwn70dlxn31vo",
+      "title": "Why people see totally different social media comments",
+      "published": 1796343294000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "Tech & AI",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/6078/live/02f217d0-e81a-11f1-99a1-253766e7ad8b.jpg",
+      "localImage": "./discover/3c46c8d00262dcdff7878b877a703556.jpg"
+    },
+    {
+      "id": "419f1e991c7ed7539a6df34951fb40e6",
+      "url": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/",
+      "title": "NSA advises immediate transition to quantum-safe crypto. What you should know.",
+      "published": 1796326082000,
+      "source": "ars",
+      "publisher": "Ars Technica",
+      "topic": "Tech & AI",
+      "tags": [
+        "Biz & IT",
+        "Policy",
+        "Security",
+        "cryptography",
+        "encryption",
+        "National Security Agency",
+        "quantum computing"
+      ],
+      "image": "https://cdn.arstechnica.net/wp-content/uploads/2025/07/GettyImages-1952157610-1152x648-1753386930.jpg",
+      "localImage": "./discover/419f1e991c7ed7539a6df34951fb40e6.jpg"
+    },
+    {
+      "id": "3fc96c6e4bc98cc81d64609b6659b565",
+      "url": "https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents/",
+      "title": "Amazon takes another shot at productivity software, this time with AI agents",
+      "published": 1796069616000,
+      "source": "ars",
+      "publisher": "Ars Technica",
+      "topic": "Tech & AI",
+      "tags": [
+        "AI",
+        "Biz & IT",
+        "agentic AI",
+        "Amazon",
+        "Amazon Web Services",
+        "generative ai",
+        "software"
+      ],
+      "image": "https://cdn.arstechnica.net/wp-content/uploads/2026/07/AWS-logo-1024x648.jpg",
+      "localImage": "./discover/3fc96c6e4bc98cc81d64609b6659b565.jpg"
+    },
+    {
+      "id": "d66ad4e79f9b627a603a989f32471b32",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/cm3vgey1evpxo",
+      "title": "Norris heads Verstappen in Abu Dhabi practice",
+      "published": 1796393422000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "Sports",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/1928/live/a85f0020-efea-11f1-94e8-f5fc2bd6120d.jpg",
+      "localImage": "./discover/d66ad4e79f9b627a603a989f32471b32.jpg"
+    },
+    {
+      "id": "4df4f604180cea1d9cdcf7a535b00618",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmwy0ngz2yv8o",
+      "title": "England unthinkable without 150-cap Bronze",
+      "published": 1796391434000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "Sports",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/76ea/live/c737db50-efe2-11f1-aa70-5520e578d71a.jpg",
+      "localImage": "./discover/4df4f604180cea1d9cdcf7a535b00618.jpg"
+    },
+    {
+      "id": "31de708135b92d3acbe519ab3167a926",
+      "url": "https://www.theguardian.com/sport/2026/dec/04/christian-wade-closes-on-record-102nd-try-but-transcends-mere-numbers",
+      "title": "Christian Wade closes on record 102nd try but transcends mere numbers",
+      "published": 1796371239000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "Sports",
+      "tags": [
+        "Rugby union",
+        "Newcastle",
+        "Sport"
+      ],
+      "image": "https://i.guim.co.uk/img/media/6b0642643d4059f3476625aa576f90d0797beea5/0_0_4171_3336/master/4171.jpg?width=700&quality=85&auto=format&fit=max&s=c3bcf5847d0ec9c55e215dd4d272553e",
+      "localImage": "./discover/31de708135b92d3acbe519ab3167a926.jpg"
+    },
+    {
+      "id": "238832a8409a62a0801e438838a5e5c5",
+      "url": "https://www.theguardian.com/sport/2026/dec/04/chess-sindarov-stays-two-points-clear-of-gukesh-in-world-championship-race",
+      "title": "Chess: Sindarov stays two points clear of Gukesh in world championship race",
+      "published": 1796371240000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "Sports",
+      "tags": [
+        "Javokhir Sindarov",
+        "Chess",
+        "Sport"
+      ],
+      "image": "https://i.guim.co.uk/img/media/d9b292c00e730fa81348fbbe68ae1bfa8d370391/115_0_4009_3207/master/4009.jpg?width=700&quality=85&auto=format&fit=max&s=c106c58d43eb3286d7f36d23cb12808e",
+      "localImage": "./discover/238832a8409a62a0801e438838a5e5c5.jpg"
+    },
+    {
+      "id": "d89e19f70ed220433277e5b43d2f0be7",
+      "url": "https://www.theguardian.com/games/2026/dec/03/rayman-legends-retold-review",
+      "title": "Rayman Legends Retold review – where else are you going to find an ogre doing the Macarena?",
+      "published": 1796290603000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "Gaming",
+      "tags": [
+        "Games",
+        "Rayman",
+        "Platform games",
+        "Culture"
+      ],
+      "image": "https://i.guim.co.uk/img/media/81a3a5d8a012c9a6ae860d24dfb9ed30a5f71148/0_19_1169_935/master/1169.jpg?width=700&quality=85&auto=format&fit=max&s=cbee4d48802751a109e6c7796b88d20e",
+      "localImage": "./discover/d89e19f70ed220433277e5b43d2f0be7.jpg"
+    },
+    {
+      "id": "c4623be298570415992741a382f9fe6b",
+      "url": "https://www.theguardian.com/games/2026/nov/27/legend-zelda-ocarina-of-time-grand-theft-auto-vi-six-dominik-diamond",
+      "title": "It’s the biggest ever month for video games – so why am I playing a title from 2006? | Dominik Diamond",
+      "published": 1795788013000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "Gaming",
+      "tags": [
+        "Grand Theft Auto VI",
+        "The Legend of Zelda",
+        "Games",
+        "Nintendo",
+        "Culture"
+      ],
+      "image": "https://i.guim.co.uk/img/media/f93886fdda002248aba05a091acbdee45e517c25/571_0_2698_2160/master/2698.jpg?width=700&quality=85&auto=format&fit=max&s=f2348e1b8dfad1ca6614e4f3557f75fa",
+      "localImage": "./discover/c4623be298570415992741a382f9fe6b.jpg"
+    },
+    {
+      "id": "47080dc1184bd5b0f19b433a18a9dfb0",
+      "url": "https://www.pcgamer.com/games/sim/one-of-thiefs-most-beloved-fan-expansions-is-all-spruced-up-and-ready-to-go-for-nightdives-remaster/",
+      "title": "One of Thief's most beloved fan-expansions is all spruced up and ready to go for Nightdive's remaster",
+      "published": 1796386774000,
+      "source": "pcgamer",
+      "publisher": "PC Gamer",
+      "topic": "Gaming",
+      "tags": [
+        "Sim",
+        "Games"
+      ],
+      "image": "https://cdn.mos.cms.futurecdn.net/JhduTjq5c4BdXhQFz9BFfZ-1920-80.jpg",
+      "localImage": "./discover/47080dc1184bd5b0f19b433a18a9dfb0.jpg"
+    },
+    {
+      "id": "3213f32c39d7a32200b9b7649825b77c",
+      "url": "https://www.pcgamer.com/games/resident-evil/resident-evil-requiem-producer-confirms-that-development-is-proceeding-smoothly-for-its-upcoming-mystery-dlc/",
+      "title": "Resident Evil Requiem producer confirms that 'development is proceeding smoothly' for its upcoming mystery DLC",
+      "published": 1796382320000,
+      "source": "pcgamer",
+      "publisher": "PC Gamer",
+      "topic": "Gaming",
+      "tags": [
+        "Resident Evil",
+        "Games",
+        "Horror"
+      ],
+      "image": "https://cdn.mos.cms.futurecdn.net/ZF2EqvDR8JEm2GFnstf6Yd-1920-80.jpg",
+      "localImage": "./discover/3213f32c39d7a32200b9b7649825b77c.jpg"
+    },
+    {
+      "id": "7807adb1f3724db021e99b28691ed031",
+      "url": "https://www.bbc.co.uk/news/articles/cm4gn0k3yl1do",
+      "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
+      "published": 1796393553000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "World",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/82d3/live/a79b13e0-efea-11f1-94e8-f5fc2bd6120d.jpg",
+      "localImage": "./discover/7807adb1f3724db021e99b28691ed031.jpg"
+    },
+    {
+      "id": "05832a936e8292bdbd854fb7bf280ee1",
+      "url": "https://www.bbc.co.uk/news/articles/c3702117kdj5o",
+      "title": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "published": 1796358151000,
+      "source": "bbc",
+      "publisher": "BBC",
+      "topic": "World",
+      "tags": [],
+      "image": "https://ichef.bbci.co.uk/ace/standard/640/cpsprodpb/3b65/live/158f41d0-ef9d-11f1-9475-63e4841fc6c1.jpg",
+      "localImage": "./discover/05832a936e8292bdbd854fb7bf280ee1.jpg"
+    },
+    {
+      "id": "6b7359659511376c94328918a33db4c4",
+      "url": "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe",
+      "title": "Arrest of wildlife reserve head sparks debate over conservation in Kenya",
+      "published": 1796367639000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "World",
+      "tags": [
+        "Conservation",
+        "Biodiversity",
+        "Endangered species",
+        "Kenya",
+        "Africa",
+        "Animals",
+        "Environment",
+        "Wildlife",
+        "World news",
+        "Mammals"
+      ],
+      "image": "https://i.guim.co.uk/img/media/25baeec4fecadd21c242ea5a6631fb74e459694b/408_0_2915_2333/master/2915.jpg?width=700&quality=85&auto=format&fit=max&s=f6283bbfc5dc4ae0c4de211b91e72291",
+      "localImage": "./discover/6b7359659511376c94328918a33db4c4.jpg"
+    },
+    {
+      "id": "b8951c73b24af36438904c9a85551bce",
+      "url": "https://www.theguardian.com/artanddesign/2026/dec/03/ibrahim-mahama-tops-annual-art-power-list-for-second-consecutive-year",
+      "title": "Ibrahim Mahama tops annual art power list for second consecutive year",
+      "published": 1796256095000,
+      "source": "guardian",
+      "publisher": "The Guardian",
+      "topic": "World",
+      "tags": [
+        "Art",
+        "Art and design",
+        "Culture",
+        "Ghana",
+        "Africa",
+        "World news",
+        "UK news",
+        "Installation"
+      ],
+      "image": "https://i.guim.co.uk/img/media/db28896c46b164521366125adf3b7baafbabdb1c/159_544_6092_4874/master/6092.jpg?width=700&quality=85&auto=format&fit=max&s=d76864d66b7c0ba332315f950cb97251",
+      "localImage": "./discover/b8951c73b24af36438904c9a85551bce.jpg"
+    },
+    {
+      "id": "bee597fd75e74ad5b68d7e3c5f714533",
+      "url": "https://www.pcgamer.com/software/windows/microsoft-confirms-some-pcs-arent-starting-after-the-latest-windows-update-and-gives-a-whole-string-of-commands-to-get-them-working/",
+      "title": "Microsoft confirms some PCs aren't starting after the latest Windows update and gives a whole string of commands to get them working",
+      "published": 1796388798000,
+      "source": "pcgamer",
+      "publisher": "PC Gamer",
+      "topic": "Gaming",
+      "tags": [
+        "Windows",
+        "Software",
+        "Operating Systems"
+      ],
+      "image": "https://cdn.mos.cms.futurecdn.net/zyVbUadgdCMF66LuN3cMge-1920-80.jpg",
+      "localImage": "./discover/bee597fd75e74ad5b68d7e3c5f714533.jpg"
+    }
+  ],
+  "checkedAt": 1796394837138,
+  "online": false
+}

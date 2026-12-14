@@ -1,0 +1,73 @@
+@media (min-width: 768px) {
+  .browser-shell .rail-island {
+    position: absolute;
+    inset: 50% auto auto max(10px, env(safe-area-inset-left));
+    transform: translateY(-50%);
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: max-content;
+    padding: 6px 0;
+    border-radius: 9999px;
+    overflow: visible;
+    pointer-events: none;
+    -webkit-app-region: no-drag;
+  }
+
+  .rail-island .rail-main {
+    width: 100%;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .rail-island .rail-hit {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--ink);
+    background: transparent;
+    touch-action: manipulation;
+    pointer-events: auto;
+  }
+
+  .rail-island .rail-hit > svg { width: 18px; height: 18px; }
+  .rail-island .rail-hit:is(:hover,:focus-visible,.selected,[aria-expanded="true"]) { background: var(--hover); }
+  .rail-island .rail-hit:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+  .rail-island .rail-divider {
+    flex: none;
+    width: 20px;
+    margin: 2px 0;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .rail-island .rail-tip {
+    inset-inline-start: calc(100% + 12px);
+    max-width: min(330px, 50vw);
+    border-radius: 9999px;
+    background-color: rgba(var(--topglass), .93);
+    color: var(--ink);
+    padding: 5px 10px;
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+  .rail-island .clover-anchor[aria-expanded="true"] .rail-tip { opacity: 0; }
+  .rail-island .rail-hit:focus-visible .rail-tip { transition-delay: 0s; }
+
+  /* Wide, short windows still keep the dock clear of the navigation capsules. */
+  @media (max-height: 480px) {
+    .browser-shell .rail-island { padding-block: 4px; }
+    .rail-island .rail-main { gap: 1px; }
+    .rail-island .rail-hit { height: clamp(24px, 6vh, 30px); }
+    .rail-island .rail-divider { margin: 1px 0; }
+  }
+  @media (max-height: 340px) {
+    .browser-shell .rail-island { top: calc(50% + 24px); }
+    .rail-island .rail-main { max-height: calc(100dvh - 82px); overflow-y: auto; scrollbar-width: none; }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .rail-island .rail-tip { backdrop-filter: none; background: rgb(var(--topglass)); }
+}

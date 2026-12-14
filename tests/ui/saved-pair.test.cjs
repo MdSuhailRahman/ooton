@@ -1,0 +1,42 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {origin}=require('./fixtures.cjs');
+const {productivityHost}=require('./productivity-host.cjs');
+
+test('name and reopen a split pair from the palette after relaunch', {timeout:45000},async t=>{
+  const site=await origin();t.after(()=>site.close());
+  const browser=await chromium.launch();t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1150,height:740}});
+  page.setDefaultTimeout(7000);
+  const host=await productivityHost(page,site);t.after(()=>host.dispose());
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!==site.url)return route.abort();
+    if(url.pathname==='/lesson')return route.fulfill({contentType:'text/html',body:'<title>Lesson</title>'});
+    return route.continue();
+  });
+  await page.goto(site.url);
+  await page.waitForFunction(()=>typeof window.shellCommand==='function');
+  await page.evaluate(()=>window.shellCommand('split'));
+  const divider=page.getByRole('separator',{name:'Resize split view'});
+  await divider.press('ArrowRight');
+  const ratio=await divider.getAttribute('aria-valuenow');
+  const palette=page.getByRole('dialog',{name:'Command palette'});
+  await page.evaluate(()=>window.shellCommand('spotlight'));
+  await palette.getByLabel('Search commands').fill('Save this pair');
+  await palette.getByLabel('Search commands').press('Enter');
+  await palette.getByLabel('Name this split pair').fill('Study desk');
+  await palette.getByRole('button',{name:'Save pair'}).click();
+  await palette.waitFor({state:'detached'});
+  await page.evaluate(()=>window.shellCommand('split'));
+  await divider.waitFor({state:'detached'});
+  await page.reload();
+  await page.waitForFunction(()=>typeof window.shellCommand==='function');
+  await page.evaluate(()=>window.shellCommand('spotlight'));
+  await palette.getByLabel('Search commands').fill('Study desk');
+  await palette.getByLabel('Search commands').press('Enter');
+  await divider.waitFor();
+  assert.equal(await divider.getAttribute('aria-valuenow'),ratio);
+  assert.equal(await page.locator('.spine-row').count(),2);
+});

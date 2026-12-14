@@ -1,0 +1,12 @@
+node_modules/
+release/
+dist/
+dist-pwa/
+.ooton-build/
+.env*
+*.pem
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+.DS_Store

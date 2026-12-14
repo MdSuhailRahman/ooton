@@ -1,0 +1,67 @@
+/* Keep artwork, activity rings and popover graphics at their native sizes. */
+.browser-shell :is(.rail-hit, .titlebar .tool, .titlebar .weather-button,
+  .titlebar .key-menu, .titlebar .address-shield, .titlebar .reader-toggle,
+  .titlebar .phone-controls) .ui-glyph,
+.browser-shell .titlebar .profile-icon > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  & > * { vector-effect: non-scaling-stroke; }
+}
+
+.browser-shell .titlebar .tool.ask-qwen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-inline: 9px;
+  width: max-content;
+  white-space: nowrap;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.titlebar .ask-qwen[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent),
+              inset 0 1px 0 rgb(255 255 255 / .5);
+}
+.titlebar .reader-toggle {
+  -webkit-app-region: no-drag;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.titlebar .reader-toggle:is(:hover, [aria-pressed="true"]) { background: var(--hover); }
+.titlebar .reader-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+@media (min-width: 768px) {
+  /* Equal side tracks keep the address centered, including beside macOS stoplights. */
+  .browser-shell .titlebar,
+  .browser-shell[data-fullscreen] .titlebar {
+    grid-template-columns: minmax(0, 1fr) clamp(200px, calc(100% - 720px), 620px) minmax(0, 1fr);
+  }
+  .titlebar .key-menu { width: 18px; }
+}
+
+@media (min-width: 768px) and (max-width: 940px) {
+  .browser-shell .titlebar .title-actions .tool { width: 28px; padding-inline: 0; }
+  .titlebar .ask-qwen > span { display: none; }
+}
+
+.np-pane > :is(.start-page,.ds-page,.welcome-stage) {zoom:var(--tab-content-zoom,1)}
+.browser-shell .load-beam {position:absolute;pointer-events:none;left:18px;right:18px;bottom:1px;height:1.5px;overflow:hidden;border-radius:1px}
+.load-beam::after {content:"";display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,#fff 65%,transparent);animation:address-beam 1.2s ease-in-out infinite}
+@keyframes address-beam {from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.link-hint,.shell-toast {border-radius:14px;background:var(--crystal-tint);color:var(--crystal-ink);backdrop-filter:var(--crystal-filter);box-shadow:var(--crystal-depth)}
+.link-hint {position:absolute;left:8px;bottom:8px;z-index:5;max-width:calc(100% - 16px);padding:4px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;font:11px/1.4 -apple-system,sans-serif}
+.browser-shell .shortcut-menu {inset:auto;margin:0;max-width:calc(100vw - 12px)}
+@media(prefers-reduced-motion:reduce){.load-beam::after{animation:none;width:100%}}

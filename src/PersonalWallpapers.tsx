@@ -1,6 +1,6 @@
 import {useRef, useState, useSyncExternalStore} from 'react'
 import Icon from './Icons'
-import {photoTypes, photoError, prepareWallpaper} from './personalPhotos'
+import {photoTypes, prepareWallpaper} from './personalPhotos'
 import {wallpaperThemes, type WallpaperTheme} from './wallpapers'
 import './personal-wallpapers.css'
 
@@ -26,9 +26,9 @@ function receive(next:PersonalWallpaperState) {
 async function load() {
   if (!api) return
   try { receive(await api.run('read')) }
-  catch (reason) {
+  catch {
     loading = false
-    error = photoError(reason,'Could not load your wallpapers. Please try again.')
+    error = 'Unlock secure storage to load your wallpapers.'
     publish()
   }
 }
@@ -53,7 +53,8 @@ async function change(operation:()=>Promise<PersonalWallpaperState>) {
     receive(await operation())
     return true
   } catch (reason) {
-    error = photoError(reason,'Could not save your wallpaper. Please try again.')
+    error = reason instanceof Error && !reason.message.startsWith('Error invoking remote method')
+      ? reason.message : 'Could not save your wallpaper. Check secure storage and available space.'
     return false
   } finally {
     busy = false

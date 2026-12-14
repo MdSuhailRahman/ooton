@@ -1,0 +1,53 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const {origin,address} = require('./fixtures.cjs');
+
+test('clear glass survives system transparency reduction, and ghost controls yield the page', async t => {
+  const site = await origin();
+  t.after(()=>site.close());
+  const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE || undefined});
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:1280,height:800}});
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});
+  await page.goto(site.url);
+  const tile = page.locator('.start-icon-pill').first();
+  assert.equal((await tile.boundingBox()).width,39);
+  const nav = page.locator('.navigation');
+  const blur = el=>getComputedStyle(el).backdropFilter;
+  assert.match(await nav.evaluate(blur),/blur\(24px\)/);
+  assert.match(await page.locator('.tab-spine').evaluate(blur),/blur\(24px\)/);
+  await address(page,'deepsearch://history');
+  await page.mouse.move(500,350);
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.address-form')).pointerEvents==='none');
+  await page.getByRole('button',{name:'Reveal navigation',exact:true}).hover();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.navigation')).pointerEvents==='auto');
+  await page.mouse.move(500,350);
+  const input=page.getByRole('textbox',{name:'Search or enter address'});
+  await input.focus();
+  assert.equal(await nav.evaluate(el=>getComputedStyle(el).pointerEvents),'auto');
+});
+
+test('optical glass refracts the backdrop, tracks the pointer, and honors reduced motion',async t=>{
+  const site=await origin();
+  t.after(()=>site.close());
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE || undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  await page.goto(site.url);
+  const search=page.locator('.start-search').first(), rail=page.locator('.tab-spine');
+  const backdrop=element=>getComputedStyle(element).backdropFilter;
+  assert.match(await search.evaluate(backdrop),/ooton-optical-perimeter.*blur\(12px\).*saturate\(2.15\)/);
+  assert.equal(await search.locator('input').evaluate(element=>getComputedStyle(element).filter),'none');
+  await search.hover();
+  await page.waitForFunction(()=>document.querySelector('.start-search')?.hasAttribute('data-glass-lit'));
+  assert.ok(await search.evaluate(element=>element.style.getPropertyValue('--glass-x').endsWith('%')));
+  await page.mouse.move(350,225);
+  await page.waitForFunction(()=>!document.querySelector('.start-search')?.hasAttribute('data-glass-lit'));
+  await rail.hover();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('.tab-spine').getBoundingClientRect().width-210)<.1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>!document.querySelector('.tab-spine').hasAttribute('data-glass-lit'));
+  assert.equal(await rail.evaluate(element=>getComputedStyle(element).transitionDuration),'0s');
+});

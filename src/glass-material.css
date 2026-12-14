@@ -1,0 +1,228 @@
+/* The sampled wallpaper or active page tint selects the ink and backing wash. */
+.browser-shell[data-theme="obsidian"] {
+  --daylight-glass-rgb: 197 210 221;
+  --night-glass-rgb: 10 15 23;
+}
+.browser-shell, .start-page[data-scene="light"],
+.browser-shell:where(:has(> .glass-optics[data-page-tone="bright"], .np-pane[data-focused] .start-page[data-scene="light"])) {
+  --optical-rgb: var(--daylight-glass-rgb, 232 238 242);
+  --surface-alpha: calc(.23 + var(--glass-opacity, .76) * .36);
+  --crystal-ink: #141518;
+  --crystal-shadow: 0 1px 1px #ffffff65;
+  --ambient-depth: 0 12px 30px rgb(0 0 0 / .30);
+}
+.browser-shell:where([data-theme="obsidian"]:not(:has(.np-pane[data-focused] .start-page[data-scene="light"]))),
+.browser-shell:where(:has(> .glass-optics[data-page-tone="dark"], .np-pane[data-focused] .start-page[data-scene="dark"])),
+.start-page[data-scene="dark"] {
+  --optical-rgb: var(--night-glass-rgb, 17 23 30);
+  --surface-alpha: calc(.16 + var(--glass-opacity, .76) * .39);
+  --crystal-ink: #fff;
+  --crystal-shadow: 0 1px 2px rgb(0 0 0 / .45);
+}
+.browser-shell:where(:has(> .glass-optics[data-page-tone="bright"])) {
+  --surface-alpha: calc(.32 + var(--glass-opacity, .76) * .40);
+  --ambient-depth: 0 16px 38px rgb(0 0 0 / .44);
+}
+.browser-shell, .start-page {
+  --optical-blur: calc(var(--glass-blur, 32px) * .375);
+  --crystal-filter: blur(var(--optical-blur)) saturate(215%) contrast(115%);
+  --crystal-tint: rgb(var(--optical-rgb) / var(--surface-alpha));
+  --crystal-depth: 0 0 0 .5px rgb(255 255 255 / .38), inset 0 1.5px 1px rgb(255 255 255 / .72),
+    inset 0 -1px 1px rgb(255 255 255 / .22), var(--ambient-depth);
+  --glass-spring: cubic-bezier(.22,1.15,.36,1);
+}
+/* Restore the 1.1.4 icon footprint inside its larger keyboard/click target. */
+.start-page .start-tile-wrap,.start-page .start-tile {width:64px;height:64px;flex-basis:64px;}
+.start-page .speed-grid {gap:8px;}
+.start-page .start-tile,.start-page .start-tile-wrap:hover .start-tile {
+  border:0;background:transparent;box-shadow:none;transform:none;
+}
+.start-page .start-tile::before,.start-page .start-tile::after {display:none;}
+.start-page .start-icon-pill {width:39px;height:39px;border-radius:19.5px;transition:transform 180ms;}
+.start-page .start-icon-pill :is(.start-mark,.start-monogram) {width:28px;height:28px;}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .start-tile-wrap:hover .start-icon-pill {transform:translateY(-3px);}
+}
+
+@media not (forced-colors:active) {
+  .browser-shell .chrome-island,
+  .start-page .start-search,.start-page .start-icon-pill,
+  .start-page .discover-slot,.start-page .forecast-pill,.start-page .news-toggle,.start-page .favorite-control,
+  .browser-shell :is(.chrome-pop,.tab-context,.weather-pop,.forecast-panel,.saved-favorites,.suggestion-list,.rail-tip,.ghost-panel,.shortcut-popover,.work-dialog,.opt-panel,.transfer-pill,.story-menu,.omnibox-inline,.inline-logins,.login-offer,.np-peek) {
+    color:var(--crystal-ink);text-shadow:var(--crystal-shadow);
+    border:0; isolation:isolate;
+    background:
+      radial-gradient(85px 35px at var(--glass-x,50%) var(--glass-y,0%),rgb(255 255 255 / var(--rim-intensity,0)),transparent),
+      linear-gradient(180deg,#ffffff3d 0%,#ffffff0a 46%,#080a0e3d 100%),
+      var(--crystal-tint);
+    backdrop-filter:var(--crystal-filter);-webkit-backdrop-filter:var(--crystal-filter);
+    background-clip:padding-box;
+    box-shadow:var(--crystal-depth);
+  }
+  .browser-shell .chrome-island :is(.tool,.rail-hit,.weather-button,.address-shield,.key-menu,.keyhint,input),
+  .start-page .start-search :is(input,kbd),.start-page .start-icon-pill .start-monogram {
+    color:var(--crystal-ink);text-shadow:var(--crystal-shadow);
+  }
+  .browser-shell .titlebar .address-form input::placeholder,.start-page .start-search input::placeholder {color:inherit;opacity:.94;}
+  .start-page .start-search::before,.start-page .start-search::after {content:none;}
+  .start-page .start-search:focus-within {outline:2px solid var(--focus-ring);outline-offset:2px;}
+  .browser-shell :is(.opt-panel,.work-dialog,.clover-hint) {
+    border:0;isolation:isolate;
+    background-clip:padding-box;box-shadow:var(--crystal-depth);
+  }
+  .browser-shell .spine-color::after {content:none;}
+  .start-page .start-icon-pill img {background-color:transparent;}
+  .browser-shell .spine-color {
+    background:color-mix(in srgb,var(--tab-color) 55%,transparent);
+    border:.5px solid #ffffff85;box-shadow:inset 0 1px 1px #fffb,0 1px 3px #0005;
+    backdrop-filter:blur(4px) saturate(190%);
+  }
+  .browser-shell .spine-color img {opacity:.35;}
+  .browser-shell .tab-spine.expanded :is(.spine-select,.spine-new,.spine-close):hover {
+    background-color:color-mix(in srgb,currentColor 8%,transparent);
+  }
+}
+/* A bright sky can sit above a dark landscape. Tint only the capsules over it. */
+@media (prefers-reduced-transparency:no-preference) and (not (forced-colors:active)) {
+  .start-page[data-bright-sky~="forecast"] .forecast-pill,
+  .browser-shell:has(.np-pane .start-page[data-bright-sky~="left"]) .titlebar .navigation,
+  .browser-shell:has(.np-pane .start-page[data-bright-sky~="center"]) .titlebar .address-form,
+  .browser-shell:has(.np-pane .start-page[data-bright-sky~="right"]) .titlebar .title-actions {
+    --crystal-tint: rgba(12, 15, 22, max(0.32, calc(0.4 * var(--glass-opacity, .76))));
+    --crystal-ink: #080b10;
+    --crystal-shadow: 0 1px 2px rgb(255 255 255 / .55);
+  }
+}
+.ghost-chrome-handle {display:none;}
+@media (min-width:768px) {
+  .titlebar :is(.navigation,.address-form) {transition:opacity 180ms,translate 180ms;}
+  /* A webpage always occupies the top edge. On New Tab, wait for Discover to scroll under it. */
+  .browser-shell:has(.titlebar[data-over-content],.np-pane:not(.np-background) .start-scroll[data-scrolled]) .titlebar {
+    .ghost-chrome-handle {
+      display:grid;place-items:start center;position:absolute;z-index:1;left:50%;top:0;translate:-50% 0;
+      width:88px;height:10px;padding:2px 0 0;border:0;background:none;pointer-events:auto;-webkit-app-region:no-drag;
+    }
+    .ghost-nav-handle {left:132px;width:64px;}
+    .ghost-chrome-handle::before {
+      content:'';width:42px;height:3px;border-radius:10px;background:#888a;
+      box-shadow:0 0 0 1px #fff7,0 1px 3px #0004;
+    }
+    &:not([data-peek]):not(:has(.ghost-chrome-handle:is(:hover,:focus-visible),.navigation:is(:hover,:has(:focus-visible)),.address-form:is(:hover,:focus-within))) :is(.navigation,.address-form) {
+      opacity:0;translate:0 -5px;pointer-events:none;-webkit-app-region:no-drag;
+    }
+  }
+}
+
+
+@media (max-width:767.98px) and (not (forced-colors:active)) {
+  .browser-shell .titlebar {
+    border:0;isolation:isolate;
+    background:var(--crystal-tint) padding-box;backdrop-filter:var(--crystal-filter);box-shadow:var(--crystal-depth);
+  }
+  .browser-shell .titlebar .navigation {background:transparent;border:0;box-shadow:none;backdrop-filter:none;}
+}
+
+.browser-shell[data-fullscreen] .titlebar .ghost-nav-handle {left:65px;}
+
+.browser-shell .rail-island {--island-radius:22px;border-radius:22px;transform:translateY(-50%) translateZ(0);}
+.browser-shell .tab-spine {transform:translateY(-50%) translateZ(0);}
+.browser-shell .titlebar .chrome-island {--island-radius:18px;border-radius:18px;transform:translateZ(0);}
+.start-page .start-search {border-radius:26px;transform:translateZ(0);}
+.start-page .start-icon-pill {transform:translateZ(0);}
+.start-page .forecast-pill {border-radius:17px;}
+.start-page .favorite-control,.start-page .news-toggle {border-radius:14px;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .start-page .start-tile-wrap:hover .start-icon-pill {transform:translate3d(0,-3px,0);}
+}
+.inline-logins,.login-offer,.swipe-indicator,.guest-feedback,.omnibox-inline {
+  position:absolute;z-index:8;box-sizing:border-box;isolation:isolate;
+  background:rgba(var(--topglass),.90);color:var(--ink);border:0;box-shadow:var(--crystal-depth);
+  backdrop-filter:var(--crystal-filter);-webkit-app-region:no-drag;
+}
+.inline-logins {width:min(260px,calc(100% - 8px));overflow:auto;border-radius:15px;padding:4px;}
+.inline-logins button,.login-offer button {color:inherit;background:transparent;border:0;font:inherit;cursor:pointer;}
+.inline-logins button {display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:4px 8px;border-radius:11px;text-align:left;}
+.inline-logins img {width:16px;height:16px;object-fit:contain;}
+.inline-logins span,.login-offer span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.inline-logins small {margin-left:auto;white-space:nowrap;}
+.inline-logins [aria-selected=true],.inline-logins button:hover,.login-offer button:hover {background:var(--hover);}
+.login-offer {right:14px;top:62px;max-width:calc(100% - 28px);border-radius:18px;padding:12px 16px;display:grid;gap:5px;animation:offer-in 180ms ease-out;}
+.login-offer span,.inline-logins small {font-size:11px;}
+.login-offer div {display:flex;gap:5px;}
+.login-offer button {border-radius:12px;padding:4px 10px;background:var(--hover);}
+.guest-feedback {bottom:15px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:14px;}
+.swipe-indicator {pointer-events:none;top:45%;padding:10px;display:grid;place-items:center;}
+.swipe-indicator.back {left:0;border-radius:0 22px 22px 0;}
+.swipe-indicator.forward {right:0;border-radius:22px 0 0 22px;}
+@keyframes offer-in {from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.login-offer{animation:none}}
+.browser-shell .titlebar .address-form:has(.omnibox-inline) {z-index:3;overflow:visible;}
+.omnibox-inline {top:calc(100% + 8px);left:0;right:0;border-radius:16px;overflow:auto;max-height:48vh;padding:6px;pointer-events:auto;}
+.omnibox-inline .palette-results {max-height:38vh;}
+@media(max-width:767.98px){
+  .browser-shell .titlebar {border-radius:26px;}
+  .browser-shell .titlebar .address-form {border-radius:20px;}
+  .omnibox-inline {top:auto;bottom:calc(100% + 8px);width:min(340px,85vw);left:auto;}
+}
+@media(forced-colors:active){
+  :is(.inline-logins,.login-offer,.swipe-indicator,.guest-feedback,.omnibox-inline){color:CanvasText;background:Canvas;border:1px solid CanvasText;}
+}
+@media (min-width:768px) {
+  .titlebar[data-over-content] { pointer-events:none; }
+  .titlebar[data-over-content] :is(.chrome-island,.ghost-chrome-handle) { pointer-events:auto; }
+}
+
+/* The displacement runs on the backdrop before compositing text and icons. Keep
+   the expensive pass local to New Tab controls and open overlays. */
+@media not (forced-colors:active) {
+  .browser-shell :is(.chrome-pop,.tab-context,.weather-pop,.forecast-panel,.saved-favorites,.suggestion-list,.rail-tip,.ghost-panel,.shortcut-popover,.work-dialog,.opt-panel,.story-menu,.omnibox-inline,.inline-logins,.login-offer,.np-peek) {
+    --crystal-tint: rgb(var(--optical-rgb) / calc(.40 + var(--glass-opacity, .76) * .44));
+    --crystal-filter:blur(calc(var(--glass-blur,32px) * .5)) saturate(215%) contrast(115%);
+    --ink:var(--crystal-ink);
+    --dim-ink:color-mix(in srgb,var(--ink) 79%,var(--crystal-tint));
+  }
+  @supports (backdrop-filter: url("#optical-map")) {
+    .start-page :is(.start-search,.start-icon-pill,.discover-slot),
+    .browser-shell :is(.chrome-pop,.tab-context,.weather-pop,.forecast-panel,.saved-favorites,.suggestion-list,.shortcut-popover,.command-sheet,.glance-sheet,.opt-panel,.story-menu,.omnibox-inline,.inline-logins,.login-offer,.np-peek) {
+      backdrop-filter: var(--glass-rim-map,brightness(1)) var(--crystal-filter);
+    }
+  }
+  .browser-shell [data-glass-lit] { --rim-intensity:.19; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .browser-shell .tab-spine {transition:width 200ms var(--glass-spring),border-radius 200ms var(--glass-spring);}
+  .start-page :is(.start-icon-pill,.start-search), .chrome-island :is(.tool,.rail-hit):enabled {
+    transition:scale 190ms var(--glass-spring),translate 190ms var(--glass-spring),transform 190ms var(--glass-spring);
+  }
+  .start-page .start-search:focus-within {scale:1.006 1.02;}
+  @media (hover:hover) and (pointer:fine) {
+    .start-page .start-icon-pill[data-glass-lit] {translate:var(--glass-dx) 0;scale:1.02 1;}
+    .chrome-island :is(.tool,.rail-hit):enabled:hover {scale:1.02;translate:var(--glass-dx,0px) 0;}
+    .chrome-island :is(.tool,.rail-hit):enabled:active,.start-page .start-tile:active .start-icon-pill {scale:.965;}
+  }
+  @media (prefers-reduced-transparency:no-preference) and (not (forced-colors:active)) {
+    .browser-shell :is(.chrome-pop,.opt-panel,.omnibox-inline,.inline-logins,.np-peek,.login-offer,.shortcut-popover[open],.work-dialog[open],.suggestion-list,.forecast-panel,.weather-pop:popover-open,.saved-favorites:popover-open,.story-menu:popover-open,.tab-context:popover-open) {
+      animation:optical-lens-in 190ms var(--glass-spring);
+    }
+    @keyframes optical-lens-in {
+      from {scale:.96;opacity:0;backdrop-filter:var(--glass-rim-map,brightness(1)) blur(0px);}
+      to   {scale:1;opacity:1;backdrop-filter:var(--glass-rim-map,brightness(1)) var(--crystal-filter);}
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .browser-shell .tab-spine, .start-page .start-icon-pill, .chrome-island :is(.tool,.rail-hit) {transition:none;}
+}
+@media (prefers-reduced-transparency:reduce) and (not (forced-colors:active)) {
+  /* Explicit Clear retains a frosted material with a quieter, thicker core. */
+  .browser-shell[data-glass="clear"],.browser-shell[data-glass="clear"] .start-page {
+    --crystal-filter:blur(max(24px,var(--optical-blur))) saturate(160%);
+    --surface-alpha:.84;
+  }
+  .browser-shell[data-glass="system"],.browser-shell[data-glass="system"] .start-page {
+    --crystal-filter:none;--crystal-tint:rgb(var(--topglass));--crystal-ink:var(--ink);--crystal-shadow:none;
+  }
+  .browser-shell[data-glass="system"] :is(.chrome-island,.start-search,.start-icon-pill,.forecast-pill,.news-toggle,.favorite-control,.chrome-pop,.tab-context,.weather-pop,.forecast-panel,.saved-favorites,.suggestion-list,.rail-tip,.ghost-panel,.shortcut-popover,.work-dialog,.opt-panel,.transfer-pill,.story-menu,.omnibox-inline,.inline-logins,.login-offer,.np-peek) {
+    background:rgb(var(--topglass));color:var(--ink);backdrop-filter:none;
+  }
+}

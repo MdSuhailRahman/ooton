@@ -1,0 +1,4 @@
+OOton uses the HaGeZi Threat Intelligence Feeds (Mini) wildcard domains list.
+Upstream source, notices and update history: https://github.com/hagezi/dns-blocklists
+Source list: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/tif.mini-onlydomains.txt
+The downloaded snapshot includes upstream comments and is distributed under GPL-3.0. See COPYING.
