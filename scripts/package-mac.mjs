@@ -104,6 +104,13 @@ async function writeRuntime(resources, pkg) {
   await copyFile(reader,screenReader)
   await chmod(screenReader,0o755)
   sign(screenReader,bundleId+'.screen-reader')
+  const photoKey=path.join(resources,'photo-key.node')
+  const nodeHeaders=path.resolve(path.dirname(process.execPath),'../include/node')
+  await access(path.join(nodeHeaders,'node_api.h'))
+  run('/usr/bin/xcrun',['clang','-Os','-fobjc-arc','-bundle','-undefined','dynamic_lookup',
+    '-target','arm64-apple-macos13.0','-DNAPI_VERSION=8','-I',nodeHeaders,
+    '-framework','Foundation','-framework','Security',path.join(root,'electron/photo-key.m'),'-o',photoKey])
+  sign(photoKey,bundleId+'.photo-key')
   const auth=path.join(resources,'owner-auth')
   await copyFile(path.join(dist,'owner-auth'),auth)
   await chmod(auth,0o755)

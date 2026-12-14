@@ -1,8 +1,8 @@
-# OOton 1.2.3
+# OOton 1.2.4
 
 OOton is a desktop browser built with React, TypeScript, CSS and Electron.
 
-Copy an image from a webpage with the hover button or the context menu. The browser checks which image is under the pointer before copying it.
+New personal photos use a separate encryption key for each profile, stored in the macOS login Keychain. Guest windows cannot access the saved photos.
 
 ## Explore the CSS
 

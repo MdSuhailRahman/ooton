@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import Icon from './Icons'
 import ToolDialog from './ToolDialog'
-import {photoTypes,preparePortrait} from './personalPhotos'
+import {photoTypes,preparePortrait,photoError} from './personalPhotos'
 import './profiles.css'
 
 const accentColors: Record<string,string>={slate:'#798997',blue:'#5687ba',sage:'#799583',plum:'#a37899',amber:'#b99561'}
@@ -27,8 +27,7 @@ export function Profiles({profile,edit=false,manage,close}:{profile:OotonProfile
     try { await fn() }
     catch (e) {
       const message = e instanceof Error ? e.message : 'Could not open this profile.'
-      setError(message.startsWith('Error invoking remote method') && photo
-        ? 'Could not save this photo. Check secure storage and try again.' : message)
+      setError(photo ? photoError(e,'Could not save this profile. Please try again.') : message)
     } finally { setBusy(false) }
   }
   async function saveProfile() {

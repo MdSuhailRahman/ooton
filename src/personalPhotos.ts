@@ -2,6 +2,27 @@ export const photoTypes = 'image/jpeg,image/png,image/webp'
 const invalid = 'Choose a JPEG, PNG or WebP image.'
 const tooLarge = 'Choose a photo up to 25 MB and 50 megapixels.'
 
+const messages:Record<string,string> = {
+  KEYCHAIN:'OOton couldn’t unlock photo storage. Unlock your login keychain and try again.',
+  MISSING_KEY:'The key for these photos is missing from this Mac’s Keychain.',
+  MODULE:'OOton’s photo component could not load. Reinstall the app from the disk image.',
+  SPACE:'There’s too little disk space. Free some space and try again.',
+  PERMISSION:'OOton can’t write to the profile folder. Check your account’s folder permissions.',
+  DAMAGED:'This saved photo or collection could not be verified. The original files were kept.',
+  MISSING:'A saved photo is missing. Try another image.',
+  LIMIT:'You can keep up to 12 wallpapers. Remove a photo to make room.',
+  IMAGE:'Choose a smaller JPEG, PNG or WebP photo.',
+  NAME:'Enter a name of 1–40 characters.',
+  STORE:'OOton couldn’t access the photo folder. Quit OOton and try again.'
+}
+
+export function photoError(reason:unknown,fallback:string) {
+  const message=reason && typeof reason==='object' && 'message' in reason ? String(reason.message) : ''
+  const code=message.match(/\bOOTON_PHOTO_([A-Z_]+)\b/)?.[1]
+  if(code)return messages[code]||fallback
+  return message&&!message.startsWith('Error invoking remote method') ? message : fallback
+}
+
 // Read dimensions before decoding the pixels. File names and MIME types alone
 // aren't sufficient to distinguish photos from other files.
 function photoHeader(data: DataView): [string, number, number] {

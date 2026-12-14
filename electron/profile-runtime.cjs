@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {spawn,spawnSync}=require('node:child_process');
 const {randomUUID}=require('node:crypto');
-const {photoCodec,wallpaperStore}=require('./personal-photos.cjs');
+const {photoCodec,wallpaperStore,publicPhotoError}=require('./personal-photos.cjs');
 const {repository,guestContext,partition,uuid}=require('./profiles.cjs');
 
 function startProfiles(app,dialog) {
@@ -33,9 +33,17 @@ function startProfiles(app,dialog) {
   const acknowledge=t=>{if(typeof t==='string'&&uuid.test(t))fs.writeFileSync(ackPath(t),'',{mode:0o600});};
   function current(){const p=guest?profile:store.get(profile.id);return {id:p.id,name:p.name,icon:p.icon,accent:p.accent,guest,hasCompletedOnboarding:p.hasCompletedOnboarding,importRequested:!!p.importRequested};}
   const data={current,partition:guest?profile.partition:partition(profile.id),guest};
-  function install({ipcMain,safeStorage,trustedShell,BrowserWindow,createWindow,shells,hasTransfers}){
+  function install({ipcMain,safeStorage,photoKey,trustedShell,BrowserWindow,createWindow,shells,hasTransfers}){
     const windows=()=>BrowserWindow.getAllWindows().filter(w=>shells.has(w.webContents.id));
-    const codec = photoCodec(safeStorage);
+    if (!guest && process.platform === 'darwin' && app.isPackaged) {
+      photoKey = (id,create) => {
+        let load;
+        try { load = require(path.join(process.resourcesPath,'photo-key.node')); }
+        catch { throw Object.assign(Error('Missing photo component'),{photoCode:'MODULE'}); }
+        return load(id,create);
+      };
+    }
+    const codec = photoCodec(safeStorage,photoKey);
     const wallpapers = guest ? null : wallpaperStore(dir, profile.id, codec);
     const withPhoto = p => guest || p.id !== profile.id ? p : codec.withPortrait(p, store.portrait(p.id));
     let editing = Promise.resolve();
@@ -50,7 +58,7 @@ function startProfiles(app,dialog) {
       if (!trustedShell(event) || !wallpapers) throw Error('Open a regular OOton profile to use personal photos.');
       let state;
       try { state = await wallpapers(action, value); }
-      catch { throw Error('Could not access saved wallpapers. Check secure storage and free disk space.'); }
+      catch (error) { throw publicPhotoError(error); }
       if (action !== 'read') {
         for (const win of windows()) {
           if (win.webContents !== event.sender) win.webContents.send('wallpapers-changed',state);
@@ -94,7 +102,8 @@ function startProfiles(app,dialog) {
         if(guest)throw Error('Guest appearance is temporary.');
         const result = editing.then(()=>editProfile(value));
         editing = result.then(()=>undefined,()=>undefined);
-        return result;
+        if (!value?.photo) return result;
+        return result.catch(error => { throw publicPhotoError(error); });
       }
       const owner=BrowserWindow.fromWebContents(e.sender);
       if(!owner||pending.has(owner.id))throw Error('A profile is already opening.');
@@ -103,9 +112,11 @@ function startProfiles(app,dialog) {
         if(action==='create'){
           if(guest && value?.photo)throw Error('Open a regular profile to save a photo.');
           const id=randomUUID();
-          const portrait=await codec.savePortrait(id,value?.photo);
-          const p=store.create(value,id,undefined,portrait);
-          await launch(p.id,false,owner);
+          try {
+            const portrait=await codec.savePortrait(id,value?.photo);
+            store.create(value,id,undefined,portrait);
+          } catch (error) { throw value?.photo ? publicPhotoError(error) : error; }
+          await launch(id,false,owner);
         }
         else if(action==='switch'||action==='window')await launch(value,action==='window',owner);
         else throw Error('Unknown profile action.');
