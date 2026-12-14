@@ -2,7 +2,7 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton is a desktop browser for Windows and Mac.
 
-**[Windows x64 · 1.2.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Setup.exe)** · **[Mac with Apple silicon · 1.2.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Mac.dmg)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.1)
+**[Windows x64 · 1.2.6](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Setup.exe)** · **[Mac with Apple silicon · 1.2.6](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Mac.dmg)** · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.6)
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
@@ -66,11 +66,13 @@ npm start
 
 The optional visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install the 1.2.1 preview
+## Install the 1.2.6 preview
 
-The Windows installer is unsigned. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
+The Windows installer is unsigned and has not been tested on a Windows PC. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
 
 - **Windows** — Close OOton, run Setup and choose a destination folder.
-- **macOS** — Drag OOton into Applications. For a verified copy you trust, try **Right-click → Open**. Newer systems may require [Apple’s first-launch steps](https://support.apple.com/en-us/102445).
+- **macOS** — Open the DMG and drag OOton into Applications.
 
 Choose **Check for Updates** in the OOton menu on macOS or the Help menu on Windows. OOton checks for newer releases, verifies the signed update details and installer hash, then opens the installer with your approval.
+
+[Browse previous releases and their source code](https://github.com/MdSuhailRahman/ooton/releases)
