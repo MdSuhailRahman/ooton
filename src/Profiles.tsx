@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import Icon from './Icons'
 import ToolDialog from './ToolDialog'
 import {photoTypes,preparePortrait,photoError} from './personalPhotos'
@@ -11,7 +11,7 @@ export function ProfileIcon({profile}:{profile:Pick<OotonProfile,'name'|'accent'
     {profile.photo ? <img src={profile.photo} alt="" draggable={false}/> : profile.icon==='initial'?Array.from(profile.name)[0]?.toLocaleUpperCase():profile.icon==='guest'?<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="10" cy="6" r="3"/><path d="M3 17a7 7 0 0 1 14 0"/></svg>:<Icon name={profile.icon} size={14}/>}
   </span>
 }
-export function Profiles({profile,edit=false,manage,close}:{profile:OotonProfile;edit?:boolean;manage?():void;close?():void}){
+export function Profiles({profile,edit=false,manage,close,chrome}:{profile:OotonProfile;chrome?:ReactNode;edit?:boolean;manage?():void;close?():void}){
   const api=window.nativeBrowser!.profiles!
   const [rows,setRows]=useState<OotonProfile[]>([]),[mode,setMode]=useState<'list'|'create'|'edit'>('list')
   const [name,setName]=useState(''),[icon,setIcon]=useState<OotonProfile['icon']>('initial'),[accent,setAccent]=useState('slate'),[wantImport,setImport]=useState(false)
@@ -48,7 +48,7 @@ export function Profiles({profile,edit=false,manage,close}:{profile:OotonProfile
     <div className="profile-actions"><button onClick={()=>begin(false)}><Icon name="plus" size={15}/>New Profile</button>
     <button disabled={busy} onClick={()=>void task(async()=>{await api.run('window','Guest');close?.()})}>Open Guest Window</button>
     {!profile.guest&&<button disabled={busy} onClick={()=>begin(true)}>{edit?'Edit current profile':'Edit profile'}</button>}
-    {manage&&<button onClick={manage}>Manage profiles…</button>}</div></>:
+    {manage&&<button onClick={manage}>Manage profiles…</button>}</div>{chrome}</>:
     <form onSubmit={event=>{event.preventDefault();if(!busy)void task(saveProfile)}}>
       {!profile.guest&&<div className="portrait-picker">
         <ProfileIcon profile={{name:name||'A',icon,accent,photo:preview||undefined}}/>

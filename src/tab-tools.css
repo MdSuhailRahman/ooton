@@ -1,0 +1,102 @@
+/* Keep the islands' existing optical filter and vertical anchor. */
+@media (min-width:768px) {
+  .browser-shell .rail-island,.browser-shell .tab-spine {
+    transition:translate 205ms cubic-bezier(.2,.78,.24,1),opacity 165ms ease,width 200ms var(--glass-spring,ease),border-radius 200ms var(--glass-spring,ease);
+  }
+  .browser-shell[data-auto-rails] .rail-island {pointer-events:auto}
+  .browser-shell[data-hide-left]:not([data-left-peek]) .rail-island:not(:hover,:has(:focus-visible)) {
+    translate:calc(-100% - 28px) 0;opacity:0;pointer-events:none;
+  }
+  .browser-shell[data-hide-right]:not([data-right-peek]) .tab-spine:not([data-hold]):not(:hover,:has(:focus-visible)) {
+    translate:calc(100% + 28px) 0;opacity:0;pointer-events:none;
+  }
+  .rail-handle {
+    position:absolute;z-index:21;top:50%;translate:0 -50%;pointer-events:none;
+    width:4px;height:52px;border-radius:8px;opacity:.35;background:#818993;
+    box-shadow:0 0 0 .6px #fff9,0 1px 5px #10141c59;transition:opacity 160ms ease;
+  }
+  .rail-handle.left {left:0}
+  .rail-handle.right {right:0}
+  .browser-shell:is([data-left-peek],:has(.rail-island:hover,.rail-island :focus-visible)) .rail-handle.left,
+  .browser-shell:is([data-right-peek],:has(.tab-spine:hover,.tab-spine[data-hold],.tab-spine :focus-visible)) .rail-handle.right {opacity:0}
+}
+.profile-panel .pin-chrome,.tab-context .pin-chrome {
+  width:100%;display:flex;align-items:center;gap:8px;padding:9px 7px;margin-top:9px;
+  border-top:.5px solid color-mix(in srgb,currentColor 18%,transparent);font-size:12px
+}
+.pin-chrome kbd {margin-left:auto;font:inherit;opacity:.72}
+.pin-chrome:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+#pin-options {top:55px;right:12px;width:205px;left:auto}
+#pin-options .pin-chrome {border:0;margin:0}
+
+.spine-group {flex:none;position:relative;min-width:0}
+.group-header {
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  width:28px;height:28px;margin:0 4px;padding:0;border:0;border-radius:999px;
+  background:color-mix(in srgb,var(--group-accent) 17%,transparent);
+  box-shadow:inset 0 0 0 .6px color-mix(in srgb,var(--group-accent) 39%,transparent);
+  font:590 12px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:inherit;text-shadow:inherit;
+}
+.group-header:is(:hover,:focus-visible),.spine-group[data-current=true][data-collapsed=true] .group-header {
+  background:color-mix(in srgb,var(--group-accent) 30%,transparent);
+}
+.group-header:focus-visible {outline-offset:-2px}
+.group-dot {display:inline-grid;place-items:center;flex:none;width:9px;height:9px;border-radius:50%;background:var(--group-accent);box-shadow:0 0 0 .6px #fff7,0 1px 3px #0003}
+.tab-spine:not(.expanded) .group-header :is(span,small,svg){display:none}
+.tab-spine:not(.expanded) .group-header[aria-expanded=false] i {box-shadow:0 0 0 2px var(--group-accent),inset 0 0 0 2px #fffd}
+.tab-spine.expanded .group-header {margin:0 7px;width:calc(100% - 14px);padding:0 9px;justify-content:flex-start}
+.group-header span,.group-options span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;min-width:0;flex:1}
+.group-header small {opacity:.8;font-size:11px;font-variant-numeric:tabular-nums}
+.group-header svg {transition:rotate 170ms;flex:none}
+.group-header[aria-expanded=false] svg {rotate:-90deg}
+.group-fold {display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows 200ms ease,opacity 170ms ease}
+.spine-group[data-collapsed=true] .group-fold {grid-template-rows:0fr;opacity:0}
+.group-rows {min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;position:relative}
+.group-rows .spine-row:first-child {margin-top:5px}
+.group-rows::after {content:"";position:absolute;top:5px;bottom:0;width:3px;border-radius:4px;left:5px;background:var(--group-accent);pointer-events:none}
+.tab-spine.expanded .group-rows .spine-select {padding-left:17px}
+
+.tab-context.spine-menu {width:216px;max-height:calc(100dvh - 14px);overflow-y:auto}
+.tab-context.group-picker {
+  width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;
+  box-sizing:border-box;padding:15px;border-radius:18px;text-shadow:inherit;
+}
+.group-picker strong {display:block;margin:1px 0 12px;font-size:14px;letter-spacing:-.25px}
+.group-picker input {
+  box-sizing:border-box;width:100%;height:32px;padding:0 10px;outline:none;border-radius:10px;
+  border:.5px solid #ffffff66;background:#7f828532;color:inherit;font:inherit;-webkit-app-region:no-drag
+}
+.group-picker input::placeholder {color:inherit;opacity:.65}
+.group-picker input:focus {box-shadow:0 0 0 2px var(--group-accent)}
+.group-swatches,.group-actions {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.group-swatches {margin:10px 0 12px}
+.group-swatches button {display:grid;place-items:center;border-radius:50%;width:34px;height:34px;padding:0}
+.group-swatches .group-dot {width:19px;height:19px;color:#fff}
+.group-swatches button[aria-pressed=true] .group-dot {outline:2px solid var(--group-accent);outline-offset:3px}
+.group-actions {justify-content:flex-end;margin-top:6px}
+.group-actions button {font-size:12px;width:auto;text-align:center;padding:7px 11px;border-radius:999px}
+.group-actions button[type=submit] {font-weight:600;color:white;background:#1469cf;text-shadow:none}
+.group-actions button[type=submit]:is(:hover,:focus-visible):enabled {background:#105bb8}
+.group-options button {display:flex;align-items:center;gap:10px;padding:9px 8px}
+@media(prefers-reduced-motion:reduce){
+  .browser-shell .rail-island,.browser-shell .tab-spine,.group-fold,.group-header svg,.rail-handle {transition:none}
+}
+
+/* Keep the grid slot fixed. No transparent hit target over page controls. */
+@media (min-width:768px) {
+  .browser-shell .titlebar .title-actions {
+    transition:translate 205ms cubic-bezier(.2,.78,.24,1),opacity 165ms ease;
+  }
+  .action-handle {
+    position:absolute;right:78px;top:0;width:52px;height:4px;pointer-events:none;
+    border-radius:8px;opacity:.35;background:#818993;transition:opacity 160ms ease;
+    box-shadow:0 0 0 .6px #fff9,0 1px 5px #10141c59;
+  }
+  .browser-shell[data-hide-top]:not([data-top-peek]) .titlebar .title-actions:not(:hover,:has(:focus-visible,:popover-open)) {
+    translate:0 calc(-100% - 24px);opacity:0;pointer-events:none;
+  }
+  .browser-shell:is([data-top-peek],:has(.title-actions:hover,.title-actions :focus-visible,.title-actions :popover-open)) .action-handle {opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .browser-shell .titlebar .title-actions,.action-handle {transition:none}
+}

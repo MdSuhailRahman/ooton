@@ -80,7 +80,7 @@ interface ImageCapture {
   toDataURL(): string
 }
 interface Guest extends HTMLElement {
-  send?(channel:string, value:boolean):void
+  send?(channel:string, value:boolean|Bookmark['scroll']):void
   loadURL(url: string): Promise<void>
   reload(): void
   stop(): void
@@ -222,6 +222,7 @@ function WebPage(props: GuestProps) {
   useLayoutEffect(() => {
     const host = container.current
     if (!host || !window.nativeBrowser?.isElectron) return
+    const frame=host.closest('.np-pages')
     const guest = document.createElement('webview') as Guest
     guest.className = 'np-guest'
     guest.setAttribute('allowpopups', '')
@@ -345,6 +346,7 @@ function WebPage(props: GuestProps) {
       ready = true
       documentReady = true
       mediaGuest.current=guest
+      guest.dispatchEvent(new Event("ooton-guest-ready",{bubbles:true}))
       guest.send?.('reader-visibility', latest.current.pane !== 'background')
       guest.setAudioMuted(!!latest.current.tab.muted)
       window.nativeBrowser?.tabVisibility?.(guest.getWebContentsId(),latest.current.pane!=='background')
@@ -361,7 +363,7 @@ function WebPage(props: GuestProps) {
       if (scrollPending && scroll && scroll.url === guest.getURL()) {
         const x = Number.isFinite(scroll.x) ? scroll.x : 0
         const y = Number.isFinite(scroll.y) ? scroll.y : 0
-        void guest.executeJavaScript('window.scrollTo(' + x + ',' + y + ')').catch(() => {})
+        guest.send?.('restore-tab-scroll',{x,y,url:scroll.url})
       }
       scrollPending = false
     })
@@ -389,7 +391,11 @@ function WebPage(props: GuestProps) {
     listen('ipc-message', e => {
       const payload = e.args?.[0]
       const {pane: currentPane, overlayOpen, onFocus, onDock} = latest.current
-      if (e.channel === 'reader-availability') {
+      if (e.channel === 'page-scroll') {
+        const pos=payload as Bookmark['scroll']
+        if(!scrollPending&&pos&&pos.url===committedUrl&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))
+          bookmark.scroll={url:pos.url,x:pos.x,y:pos.y}
+      } else if (e.channel === 'reader-availability') {
         const status = payload as {url?:string, available?:boolean} | null
         if (status && typeof status.available === 'boolean' && status.url === committedUrl && !failed)
           update({readableUrl:status.available ? status.url : undefined})
@@ -429,6 +435,7 @@ function WebPage(props: GuestProps) {
       mediaGuest.current=null
       register(tab.id)
       guest.remove()
+      frame?.dispatchEvent(new CustomEvent('ooton-guest-removed',{detail:guest}))
     }
   }, [tab.id, bookmark, register, clearPeek])
 

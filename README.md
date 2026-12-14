@@ -1,8 +1,8 @@
-# OOton 1.2.5
+# OOton 1.2.6
 
 OOton is a desktop browser built with React, TypeScript, CSS and Electron.
 
-The Software Update panel adds support for checking a local build folder and verifying a signed update before restarting. This archive has no connection to the original build folder.
+Tab groups, a list of recently closed tabs for each profile, and controls that move out of the way when they cover page content.
 
 ## Explore the CSS
 
@@ -11,6 +11,7 @@ Start with [the wallpaper grid](src/personal-wallpapers.css). The columns use `r
 - [Glass surfaces](src/glass-material.css) use custom properties to vary the contrast between the controls and the wallpaper.
 - [Responsive layout](src/mobile.css) uses a media query to move the toolbar to the bottom of narrow windows.
 - [The main component](src/App.tsx) imports the styles and brings together the browser controls.
+- [Tab controls](src/tab-tools.css) use transforms and opacity to hide and reveal the sidebars.
 
 ## Run locally
 

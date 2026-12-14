@@ -80,7 +80,10 @@ export function forgetVisit(url:string,time?:number){retain((v,t)=>v.url!==url |
 export function forgetVisitsInRange(url:string,from:number,until:number){
   retain((v,t)=>v.url!==url||t<from||t>=until)
 }
-export function clearVisits(since:number,until=Infinity){retain((_v,t)=>t<since || t>=until)}
+export function clearVisits(since:number,until=Infinity){
+  retain((_v,t)=>t<since || t>=until)
+  if(typeof window!=='undefined' && window.dispatchEvent)window.dispatchEvent(new CustomEvent('ooton-clear-recent',{detail:{since,until}}))
+}
 function saveVisits(next: Visit[]) {
   cache = next
   try { localStorage.setItem(key, JSON.stringify(cache)) } catch { /* Keep the in-memory change. */ }

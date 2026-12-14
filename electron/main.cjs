@@ -274,6 +274,21 @@ function configureSession(partition) {
 const watchProductivity = require('./productivity.cjs').installProductivity({ipcMain,BrowserWindow,ownedGuest,normalGuest:g=>g.session===session.fromPartition(guestPartition)});
 
 const {bindKeyboard}=require('./shortcuts.cjs');
+// Observe mouse events without swallowing clicks or installing a transparent
+// hit area over a site's scrollbars. Use window coordinates across split panes.
+function watchSideEdges(guest,host,send) {
+  let previous;
+  guest.on('before-mouse-event',(_event,mouse)=>{
+    if(!['mouseMove','mouseEnter','mouseLeave'].includes(mouse.type)||host.isDestroyed())return;
+    const win=BrowserWindow.fromWebContents(host);
+    if(!win||win.isDestroyed())return;
+    const bounds=win.getContentBounds();
+    const cursor=mouse.globalX==null?require('electron').screen.getCursorScreenPoint():mouse;
+    const x=(mouse.globalX??cursor.x)-bounds.x,y=(mouse.globalY??cursor.y)-bounds.y;
+    const side=mouse.type==='mouseLeave'||x<0||x>bounds.width?'off':y>=0&&y<=16&&x>=bounds.width-260?'top':x<=16?'left':x>=bounds.width-16?'right':'off';
+    if(side!==previous){previous=side;send('rail-'+side);}
+  });
+}
 function configureGuests(host) {
   host.on('will-attach-webview', (event, preferences, params) => {
     if ((!isTabURL(params.src, params.partition !== peekPartition) || (params.partition === peekPartition && !isWebURL(params.src) && params.src !== 'about:blank')) ||
@@ -303,6 +318,7 @@ function configureGuests(host) {
       watchProductivity(guest,send);
       watchInline(guest);
       watchImageCopy(guest,host,Menu,BrowserWindow);
+      watchSideEdges(guest,host,send);
     }
     guest.setWindowOpenHandler(({ url, referrer }) => {
       if (/^zoom(?:mtg|us):/i.test(url)) {
@@ -400,6 +416,7 @@ function installMenu() {
     { label: 'File', submenu: [item('New Tab', 'CmdOrCtrl+T', 'new-tab'), item('Close Tab', 'CmdOrCtrl+W', 'close-tab'), item('Reopen Closed Tab','CmdOrCtrl+Shift+T','reopen-tab'), { role: 'close', accelerator: 'CmdOrCtrl+Shift+W' }] },
     { role: 'editMenu' },
     { label: 'View', submenu: [item('Focus Address', 'CmdOrCtrl+L', 'address'), item('Command Palette', 'CmdOrCtrl+K', 'spotlight'), item('Zoom In','CmdOrCtrl+Plus','zoom-in'), item('Zoom Out','CmdOrCtrl+-','zoom-out'), item('Actual Size','CmdOrCtrl+0','zoom-reset'), item('Copy Clean URL','CmdOrCtrl+Shift+C','copy-clean'), item('Picture in Picture','CmdOrCtrl+Shift+P','pip'), item('Reader Mode', 'CmdOrCtrl+Shift+R', 'reader'), item('Ghost Dock', 'CmdOrCtrl+E', 'ghost'), item('Split View', 'CmdOrCtrl+Shift+S', 'split'), { type: 'separator' }, item('Back', 'CmdOrCtrl+[', 'back'), item('Forward', 'CmdOrCtrl+]', 'forward'), item('Reload Page', 'CmdOrCtrl+R', 'reload'), { type: 'separator' }, { role: 'togglefullscreen' }, ...(!isMac ? [item('Settings…', 'Ctrl+,', 'settings')] : [])] },
+    ...(!isMac&&checkForUpdates?[{label:'Help',submenu:[{label:'Check for Updates…',click:()=>checkForUpdates()}]}]:[]),
     { role: 'windowMenu' },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -504,7 +521,10 @@ ipcMain.handle('tab-menu',(event,state)=>{
     let choice=null;
     const item=(label,action,enabled=true)=>({label,enabled,click:()=>{choice=action;resolve(action);}});
     const menu=Menu.buildFromTemplate([
-      item('New Tab','new'),item('Duplicate Tab','duplicate'),item(state.unsplit===true?'Close Split View':'Open in Split View','split'),
+      item('New Tab','new'),item('Reopen Closed Tab','reopen',state.reopen===true),item('Duplicate Tab','duplicate'),
+      {type:'separator'},item('Add to New Group','group-new'),item('Add to Existing Group','group-existing',state.hasGroups===true),
+      ...(state.grouped===true?[item('Remove from Group','ungroup')]:[]),
+      {type:'separator'},item(state.unsplit===true?'Close Split View':'Open in Split View','split'),
       {type:'separator'},item('Move Tab Up','up',state.up===true),item('Move Tab Down','down',state.down===true),
       ...(state.canMute===true?[item(state.muted===true?'Unmute Tab':'Mute Tab','mute')]:[]),
       {type:'separator'},item('Close Tab','close'),
@@ -668,7 +688,13 @@ app.whenReady().then(async () => {
   configureSession(peekPartition);
   const releaseFile = path.join(__dirname, '../release-channel.json');
   const localFile = path.join(__dirname, '../local-channel.json');
-  if (isMac && app.isPackaged && !profiles.guest && !existsSync(releaseFile) && existsSync(localFile)) {
+  const publicFile=path.join(__dirname,'../public-channel.json');
+  if (app.isPackaged && !profiles.guest && existsSync(publicFile)) {
+    checkForUpdates=require('./public-updates.cjs').configurePublic({
+      app,dialog,shell,config:require(publicFile),
+      hasTransfers:()=>[...shells].some(id=>downloads.list(id).items.some(item=>!item.done))
+    });
+  } else if (isMac && app.isPackaged && !profiles.guest && !existsSync(releaseFile) && existsSync(localFile)) {
     const updater=()=>require(path.join(process.resourcesPath,'update-swap.node'));
     const native={
       anotherProfile:()=>updater().anotherProfile(),

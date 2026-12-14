@@ -11,7 +11,8 @@ import LaunchReveal from './LaunchReveal'
 import {launchBackdrops, launchReactions, shouldReveal} from './launch'
 import GhostDock from './GhostDock'
 import { DEFAULT_PREFS, Drawer, type Prefs } from './Overlays'
-import { home, newTab, moveTab, removeTab, resolveAddress, initialSession, saveSession, type Workspace } from './session'
+import {recentTabs} from './recentTabs'
+import { assignGroup, updateGroup, restoreClosed, home, newTab, moveTab, removeTab, resolveAddress, initialSession, saveSession, type Workspace } from './session'
 import { startAmbience } from './ambience'
 import Icon, { type Glyph } from './Icons'
 import TabSpine from './TabSpine'
@@ -40,6 +41,10 @@ import './mobile.css'
 import './top-islands.css'
 import './glass-material.css'
 import './chrome-controls.css'
+import {useRailOverlap} from './railOverlap'
+import {useRailPeek} from './railPeek'
+import PinChrome from './PinChrome'
+import './tab-tools.css'
 
 type Command = NativeCommand
 type Overlay = 'profiles' | 'tutor' | 'workspace-menu' | 'import' | 'drawer' | 'quick' | 'downloads' | 'palette' | 'reader' | 'peek' | ToolPanel
@@ -139,7 +144,15 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
   const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(()=>()=>clearTimeout(peekTimer.current),[])
   const fanTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const closedTabs = useRef<{tab:typeof s.tabs[number];index:number;trail?:Travel;bookmarks:ReturnType<PagesApi['saveBookmarks']>}[]>([])
+  const [closedTabs]=useState(()=>recentTabs<Travel>(initialProfile))
+  useEffect(()=>{
+    const clear=(event:Event)=>{
+      const {since,until}=(event as CustomEvent).detail
+      closedTabs.clear(since,until)
+    }
+    window.addEventListener('ooton-clear-recent',clear)
+    return ()=>window.removeEventListener('ooton-clear-recent',clear)
+  },[closedTabs])
   const travel = useRef(new Map<string,Travel>())
   const managerSources = useRef(new Map<string,string>())
   const command = useRef<(c:Command)=>void>(()=>{})
@@ -164,6 +177,9 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
   const weather = useForecast(!phone || (prefs.showForecast && hasNewTab))
   const route = internalRoute(target.url)
   const isLocal = onHome || !!route
+  const rails=useRailPeek(initialProfile?.id)
+  const autoRails=!phone&&!isLocal&&!rails.pinned
+  const covered=useRailOverlap(autoRails,activeId,splitId)
   const savedFavorite = favorites.find(row=>row.url===target.url)
   const selectedPage=useRef({id:targetId,url:target.url})
   selectedPage.current={id:targetId,url:target.url}
@@ -288,31 +304,38 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     setPane(tab.id);
   }
   function closeTab(id:string) {
-    const index = s.tabs.findIndex(tab=>tab.id===id)
-    if(index<0)return
-    const tab=s.tabs[index], preview=tab.previewId
+    const current=sessionRef.current
+    const tab=current.tabs.find(t=>t.id===id)
+    if(!tab)return
+    const ws=tab.workspace,preview=tab.previewId
+    const rows=current.tabs.filter(t=>t.workspace===ws)
+    const index=rows.indexOf(tab)
+    const blank=rows.length===1?newTab(ws):undefined
+    const secondary=current.splits[ws]===id
+    const partner=secondary?current.selected[ws]:current.selected[ws]===id?current.splits[ws]:undefined
     const bookmarks=pages.current?.saveBookmarks(id) ?? []
     const history=bookmarks.find(([key])=>key===id+':'+(tab.segment??''))?.[1].history
-    closedTabs.current.push({index,tab:{...tab,url:history?.entries[history.index]?.url??tab.url,thumbnail:undefined,previewId:undefined,loading:false,playing:false},trail:travel.current.get(id),bookmarks})
-    if(closedTabs.current.length>20)closedTabs.current.shift()
+    const location=history?.entries[history.index]
+    closedTabs.push({index,partner,secondary,placeholder:blank?.id,tab:{...tab,url:location?.url??tab.url,
+      title:location?.title||tab.title,thumbnail:undefined,previewId:undefined,loading:false,playing:false},
+      trail:travel.current.get(id),bookmarks})
     if(preview)window.nativeBrowser?.previewControl(preview,'close')
-    setSession(prev=>removeTab(prev,id))
+    setSession(prev=>removeTab(prev,id,blank))
     travel.current.delete(id);managerSources.current.delete(id)
     setPageRevision(prev=>{const next={...prev};delete next[id];return next})
     setLoadedIds(prev=>{const next=new Set(prev);next.delete(id);return next})
   }
   function reopenTab(){
-    const closed=closedTabs.current.pop()
-    if(!closed)return
+    let closed=closedTabs.pop()
+    const existing=new Set(sessionRef.current.tabs.map(t=>t.id))
+    while(closed&&existing.has(closed.tab.id))closed=closedTabs.pop()
+    if(!closed){setMessage('No recently closed tabs.');return}
+    const entry=closed
     clearChrome();setPane('')
-    const {tab,trail,bookmarks,index}=closed
-    if(trail)travel.current.set(tab.id,trail)
-    pages.current?.recoverBookmarks(bookmarks)
-    setSession(prev=>{
-      const tabs=[...prev.tabs]
-      tabs.splice(Math.min(index,tabs.length),0,{...tab,touched:Date.now()})
-      return {...prev,tabs,workspace:tab.workspace,selected:{...prev.selected,[tab.workspace]:tab.id},splits:{...prev.splits,[tab.workspace]:undefined}}
-    })
+    if(entry.trail)travel.current.set(entry.tab.id,entry.trail)
+    pages.current?.recoverBookmarks(entry.bookmarks)
+    setSession(prev=>restoreClosed(prev,entry))
+    requestAnimationFrame(()=>pages.current?.focusPane(entry.tab.id))
   }
   function selectTab(id:string) {
     clearChrome();setPane('')
@@ -351,6 +374,7 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     const group=current.tabs.filter(t=>t.workspace===current.workspace)
     const index=group.findIndex(t=>t.id===id)
     if(index<0)return
+    if(action==='reopen'){reopenTab();return}
     if(action==='mute'){patch(id,{muted:!group[index].muted});return}
     if(action==='new'){createTab('',true);return}
     if(action==='duplicate'){createTab(group[index].url);return}
@@ -609,6 +633,21 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
       })
       return
     }
+    if(c==='pin-chrome'){rails.toggle();return}
+    if(c==='rail-top'||c==='rail-left'||c==='rail-right'||c==='rail-off'){
+      rails.peek.point(c==='rail-off'?null:c==='rail-top'?'top':c==='rail-left'?'left':'right')
+      return
+    }
+    if(c.startsWith('tab-number-')){
+      const row=currentGroup[Number(c.slice(11))-1]
+      if(row){
+        if(row.group?.collapsed)setSession(prev=>updateGroup(prev,{...row.group!,collapsed:false}))
+        selectSpineTab(row.id)
+      }
+      rails.peek.flash()
+      return
+    }
+    if(c==='new-tab'||c==='reopen-tab'||c==='close-tab')rails.peek.flash()
     switch(c){
       case 'copy-clean':case 'pip':case 'zoom-in':case 'zoom-out':case 'zoom-reset':{
         const id=pages.current?.guestId(targetId);
@@ -650,11 +689,20 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     if(window.nativeBrowser) return window.nativeBrowser.onCommand(c=>command.current(c))
     const keydown=(e:KeyboardEvent)=>{
       const key=e.key.toLowerCase()
-      if(e.isComposing||e.altKey)return
+      if(e.isComposing)return
+      if(e.altKey){
+        if(e.shiftKey||e.ctrlKey||e.metaKey)return
+        const digit=/^Digit([1-9])$/.exec(e.code)?.[1]
+        if(e.code==='Backslash'||digit){
+          e.preventDefault()
+          if(!e.repeat)command.current(digit?`tab-number-${Number(digit)}`:'pin-chrome')
+        }
+        return
+      }
       const keys:Record<string,NativeCommand>={t:'new-tab',w:'close-tab',l:'address',k:'spotlight',e:'ghost',',':'settings',r:'reload','[':'back',']':'forward'}
       const pageCommand:NativeCommand|undefined=(e.metaKey||e.ctrlKey)?({'+':'zoom-in','=':'zoom-in','-':'zoom-out','0':'zoom-reset'} as Record<string,NativeCommand>)[key] || (e.shiftKey?({c:'copy-clean',p:'pip'} as Record<string,NativeCommand>)[key]:undefined):undefined
       const cmd=pageCommand || (key==='escape'?'escape':(e.metaKey||e.ctrlKey)?(e.shiftKey?(key==='t'?'reopen-tab':key==='r'?'reader':key==='s'?'split':key==='e'?'visual-explain':null):keys[key]):null)
-      if(cmd){e.preventDefault();command.current(cmd)}
+      if(cmd){e.preventDefault();if(!e.repeat||cmd!=='reopen-tab')command.current(cmd)}
     }
     document.addEventListener('keydown',keydown)
     return ()=>document.removeEventListener('keydown',keydown)
@@ -665,7 +713,12 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     '--glass-blur': prefs.blur+'px','--glass-opacity':prefs.opacity,
     '--site-tint':target.tint || (appearance==='daylight'?'#6b9987':'#6b9893'),
   } as CSSProperties
-  return <main className="browser-shell" data-glass={prefs.glassMaterial} data-theme={appearance} data-native={!!window.nativeBrowser} data-fullscreen={fullscreen || undefined} style={style}
+  return <main className="browser-shell" data-auto-rails={autoRails||undefined}
+    data-hide-top={covered.top||undefined}
+    data-top-peek={rails.visible.top||overlay==='tutor'||overlay==='profiles'||overlay==='downloads'||overlay==='drawer'||undefined}
+    data-hide-left={covered.left||undefined} data-hide-right={covered.right||undefined}
+    data-left-peek={rails.visible.left||overlay==='workspace-menu'||undefined}
+    data-right-peek={rails.visible.right||undefined} data-glass={prefs.glassMaterial} data-theme={appearance} data-native={!!window.nativeBrowser} data-fullscreen={fullscreen || undefined} style={style}
     onDragOver={e=>{if(window.nativeBrowser && e.dataTransfer.types.includes('Files')) e.preventDefault()}}
     onDrop={e=>{
       if(!window.nativeBrowser || !e.dataTransfer.files.length)return
@@ -719,17 +772,22 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
         {error&&<span role="alert" className="address-error">{error}</span>}
       </form>
       <div className="phone-controls"><button aria-label="New tab" onClick={()=>createTab('',true)}><Icon name="plus" size={19}/></button><button aria-haspopup="dialog" aria-label={'Tab overview, '+currentGroup.length+' tabs'} onClick={()=>{clearChrome();setOverview(true)}}><span className="counter">{currentGroup.length}</span></button></div>
-      <div className="title-actions chrome-island" role="group" aria-label="Browser actions">
+      {covered.top&&<i aria-hidden="true" className="action-handle"/>}
+      <div onPointerEnter={()=>rails.peek.hold('top')} onPointerLeave={()=>rails.peek.leave('top')} className="title-actions chrome-island" role="group" aria-label="Browser actions">
         <button className="tool ask-qwen" type="button" aria-label="Ask Qwen" title="Qwen Visual Tutor (⌘ ⇧ E)" aria-pressed={visualActive||overlay==='tutor'} onClick={toggleTutor}><Icon name="askQwen" size={16}/><span>Ask Qwen</span></button>
         <button className={'tool star-tool'+(savedFavorite?' active':'')} aria-label={isLocal?'Open favorites':savedFavorite?'Remove favorite':'Save favorite'} aria-pressed={!!savedFavorite} title={isLocal?'Favorites':savedFavorite?'Remove favorite':'Save favorite'} onClick={toggleFavorite}><Icon name="star" size={18}/></button>
         <div className="toolbar-key"><button ref={keyButton} className="tool" title="Autofill a matching login (Ctrl/⌘ + Shift + L)" aria-label="Quick autofill" aria-haspopup="dialog" aria-expanded={overlay==='quick'} onClick={()=>showOverlay('quick')}><Icon name="key" size={18}/></button>
           <button className="key-menu" title="Manage passwords" aria-label="Manage passwords" onClick={()=>openInternal('passwords')}><Icon name="down" size={11}/></button></div>
         <DownloadControls onActivity={setDownloading} open={overlay==='downloads'} quiet={!!overlay||dock.open} onToggle={()=>showOverlay('downloads')} onClose={()=>setOverlay(null)} onReveal={revealDownload} onManage={()=>openInternal('downloads')}/>
         {profile&&<button className="tool profile-badge" title="Profiles (⌘ ⇧ M)" aria-label={'Profiles: '+profile.name} aria-haspopup="dialog" aria-expanded={overlay==='profiles'} onClick={()=>showOverlay('profiles')}><ProfileIcon profile={profile}/></button>}
+        {!profile&&!phone&&<><button type="button" className="tool" aria-label="Browser menu" popoverTarget="pin-options">•••</button>
+          <div popover="auto" id="pin-options" className="tab-context"><PinChrome pinned={rails.pinned} toggle={rails.toggle}/></div></>}
         <button className={'tool split-tool'+(splitId?' active':'')} aria-pressed={!!splitId} aria-label={splitId?'Close split view':'Open split view'} title="Split View" onClick={split}><Icon name="split" size={20}/></button>
       </div>
     </header>
-    <aside className="work-rail rail-island chrome-island" aria-label="Workspaces and tools">
+    {covered.left&&<i aria-hidden="true" className="rail-handle left"/>}
+    {covered.right&&<i aria-hidden="true" className="rail-handle right"/>}
+    <aside onPointerEnter={()=>rails.peek.hold('left')} onPointerLeave={()=>rails.peek.leave('left')} className="work-rail rail-island chrome-island" aria-label="Workspaces and tools">
       <div className="rail-main">
         {!phone && <ChromeClover workspace={s.workspace} menuOpen={overlay==='workspace-menu'} onHome={returnToStart}
           onMenu={()=>showOverlay('workspace-menu')} onClose={()=>setOverlay(null)} onWorkspace={switchWorkspace}/>}
@@ -769,7 +827,10 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     </div>
     {phone && overview && <MobileTabs tabs={currentGroup} selected={targetId} choose={selectSpineTab} closeTab={closeTab} newTab={()=>createTab('',true)} dismiss={()=>setOverview(false)}
       openPage={g=>{setOverview(false);openInternal(g)}} tools={()=>{setOverview(false);showOverlay('workspaces')}} favorites={()=>{setOverview(false);showOverlay('favorites')}}/>}
-    <TabSpine splitIds={splitId?[activeId,splitId]:[]} onAction={tabMenuAction} onMove={(id,beside,after)=>setSession(prev=>moveTab(prev,id,beside,after))} tabs={currentGroup} selected={targetId} onSelect={selectSpineTab} onClose={closeTab} onNew={()=>createTab('',true)}/>
+    <TabSpine peek={rails.visible.right} onHover={inside=>inside?rails.peek.hold('right'):rails.peek.leave('right')} canReopen={()=>closedTabs.count()>0}
+      onGroup={(id,group)=>setSession(prev=>assignGroup(prev,id,group))}
+      onToggleGroup={group=>setSession(prev=>updateGroup(prev,{...group,collapsed:!group.collapsed}))}
+      splitIds={splitId?[activeId,splitId]:[]} onAction={tabMenuAction} onMove={(id,beside,after)=>setSession(prev=>moveTab(prev,id,beside,after))} tabs={currentGroup} selected={targetId} onSelect={selectSpineTab} onClose={closeTab} onNew={()=>createTab('',true)}/>
     {message && <div className="shell-toast" role="status">{message}</div>}
     {!overlay && !dock.open && prefs.gesture==='edge' && <div className="edge-zone" aria-hidden="true" onPointerEnter={e=>gesture('edge',Math.min(3,Math.abs(e.movementY)/12))} onPointerMove={e=>gesture('edge',Math.min(3,Math.abs(e.movementY)/12))}
       onDragOver={e=>{if(window.nativeBrowser && e.dataTransfer.types.includes('Files')) e.preventDefault()}}
@@ -796,7 +857,7 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
           <button type="button" onClick={()=>{setOverlay(null);requestAnimationFrame(()=>command.current('address'))}}><Icon name="search" size={16}/>Open a webpage</button></div>
       </> : <p className="palette-empty">The local visual tutor is available in OOton for desktop.</p>}
     </ToolDialog>}
-    {overlay==='profiles'&&profile&&<Profiles profile={profile} close={()=>setOverlay(null)} manage={()=>{setOverlay(null);openInternal('settings');setProfileSettings(v=>v+1)}}/>}
+    {overlay==='profiles'&&profile&&<Profiles profile={profile} chrome={<PinChrome pinned={rails.pinned} toggle={rails.toggle}/>} close={()=>setOverlay(null)} manage={()=>{setOverlay(null);openInternal('settings');setProfileSettings(v=>v+1)}}/>}
     {overlay==='import'&&<ChromeImport workspace={s.workspace} close={()=>setOverlay(null)}/>}
     {overlay==='palette'&&<CommandPalette actions={pairActions} onSavePair={savePair} tabs={s.tabs} favorites={favorites} choose={choosePalette} search={q=>navigate(googleSearch(q))} close={dismissTool}/>}
     {overlay==='peek'&&peekUrl&&<QuickPeek url={peekUrl} close={dismissTool} expand={url=>createTab(url)}/>}

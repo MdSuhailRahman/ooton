@@ -113,6 +113,10 @@ async function writeRuntime(resources, pkg, local) {
     '-target','arm64-apple-macos13.0','-DNAPI_VERSION=8','-I',nodeHeaders,
     '-framework','Foundation','-framework','Security',path.join(root,'electron/photo-key.m'),'-o',photoKey])
   sign(photoKey,bundleId+'.photo-key')
+  if(process.env.OOTON_PUBLIC_CONFIG){
+    await copyFile(process.env.OOTON_PUBLIC_CONFIG,path.join(app,'public-channel.json'))
+    await copyFile(path.join(root,'electron/public-updates.cjs'),path.join(app,'electron/public-updates.cjs'))
+  }
   if (local) {
     const swap=path.join(resources,'update-swap.node')
     run('/usr/bin/xcrun',['clang','-Os','-fobjc-arc','-bundle','-undefined','dynamic_lookup',
@@ -195,6 +199,9 @@ async function packageApp() {
   }
   for (const src of scripts) await access(path.resolve(path.dirname(entry), src), constants.R_OK)
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
+  if(process.env.OOTON_PUBLIC_CONFIG){
+    if(!process.env.DEEPSEARCH_RELEASE_DIR||release===path.join(root,'release')||feed)throw Error('Public builds require a separate output directory and channel')
+  }
   const runtimeVersion = (await readFile(path.join(official,'..','version'),'utf8')).trim()
   const frameworkPlist = path.join(official,'Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/Info.plist')
   const installedVersion = execFileSync('/usr/bin/plutil',['-extract','CFBundleVersion','raw',frameworkPlist],{encoding:'utf8'}).trim()

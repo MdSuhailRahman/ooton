@@ -17,9 +17,9 @@ declare global {
     revision: number
   }
   interface OotonProfile {photo?:string;photoLocked?:boolean;id:string;name:string;icon:'initial'|'guest'|'work'|'study'|'star'|'globe'|'moon';accent:string;guest:boolean;hasCompletedOnboarding:boolean;importRequested?:boolean}
-  type NativeCommand = 'pip' | 'copy-clean' | 'zoom-in' | 'zoom-out' | 'zoom-reset' | 'profiles' | 'new-tab' | 'reopen-tab' | 'close-tab' | 'address' | 'spotlight' | 'back' | 'forward' | 'reload' | 'ghost' | 'ghost-swipe' | 'settings' | 'escape' | 'split' | 'autofill' | 'visual-explain' | 'reader' | { type: 'open-url'|'preview-update'|'preview-closed'|'quick-peek'|'tab-media'; url?: string; guestId?:number; playing?:boolean; previewId?:number; title?:string; canBack?:boolean; canForward?:boolean };
-  type TabMenuAction = 'new'|'duplicate'|'split'|'up'|'down'|'close'|'mute'
-  type TabMenuState = { up:boolean; down:boolean; unsplit:boolean; muted?:boolean; canMute?:boolean }
+  type NativeCommand = 'pin-chrome' | 'rail-top' | 'rail-left' | 'rail-right' | 'rail-off' | `tab-number-${number}` | 'pip' | 'copy-clean' | 'zoom-in' | 'zoom-out' | 'zoom-reset' | 'profiles' | 'new-tab' | 'reopen-tab' | 'close-tab' | 'address' | 'spotlight' | 'back' | 'forward' | 'reload' | 'ghost' | 'ghost-swipe' | 'settings' | 'escape' | 'split' | 'autofill' | 'visual-explain' | 'reader' | { type: 'open-url'|'preview-update'|'preview-closed'|'quick-peek'|'tab-media'; url?: string; guestId?:number; playing?:boolean; previewId?:number; title?:string; canBack?:boolean; canForward?:boolean };
+  type TabMenuAction = 'reopen'|'group-new'|'group-existing'|'ungroup'|'new'|'duplicate'|'split'|'up'|'down'|'close'|'mute'
+  type TabMenuState = { reopen:boolean; hasGroups:boolean; grouped:boolean; up:boolean; down:boolean; unsplit:boolean; muted?:boolean; canMute?:boolean }
   type NewsTopic = 'Tech & AI' | 'Sports' | 'Gaming' | 'World'
   interface NewsStory {
     id:string; url:string; title:string; published:number; source:string; publisher:string;

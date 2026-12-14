@@ -149,9 +149,117 @@ function watchImageCopy(emit) {
   });
 }
 
+// Keep a scroll checkpoint for the tab even when it closes in the foreground.
+function watchTabScroll(emit) {
+  let frame=0, pending, retry
+  function report() {
+    frame=0
+    if(!pending)emit('page-scroll',{url:location.href,x:window.scrollX,y:window.scrollY})
+  }
+  function stop() {
+    if(!pending)return
+    clearTimeout(retry);pending=null
+    report()
+  }
+  window.addEventListener('scroll',()=>{
+    if(!frame)frame=requestAnimationFrame(report)
+  },{passive:true})
+  for(const type of ['wheel','touchstart','pointerdown','keydown','pagehide'])
+    window.addEventListener(type,stop,{capture:true,passive:true})
+  ipcRenderer.on('restore-tab-scroll',(_event,pos)=>{
+    if(!pos || pos.url!==location.href || !Number.isFinite(pos.x) || !Number.isFinite(pos.y))return
+    clearTimeout(retry)
+    pending=pos
+    let attempts=0
+    function apply(){
+      if(!pending||location.href!==pos.url)return stop()
+      window.scrollTo({left:pos.x,top:pos.y,behavior:'instant'})
+      if((Math.abs(window.scrollY-pos.y)<1 && Math.abs(window.scrollX-pos.x)<1)||++attempts>=25)return stop()
+      retry=setTimeout(apply,100)
+    }
+    apply()
+  })
+}
+
+// Hit-test only the two narrow footprints in the guest's own viewport. A
+// full-width paragraph can have a large empty margin, so use its line boxes.
+function railHitsContent(doc,region,width,height) {
+  if(!region)return false;
+  const x0=region.left*width,x1=region.right*width,y0=region.top*height,y1=region.bottom*height;
+  if(!(x1>x0&&y1>y0))return false;
+  const controls='img,video,a[href],button,input,textarea,select,summary,iframe,canvas,audio[controls],[contenteditable="true"],[role="button"],[role="link"],[role="slider"],[role="textbox"],[role="checkbox"]';
+  const seen=new Set();
+  const range=doc.createRange();
+  const cols=Math.min(48,1+Math.ceil((x1-x0)/10)),rows=Math.min(96,1+Math.ceil((y1-y0)/10));
+  const sample=(lo,hi,i,n)=>hi-lo<2?(lo+hi)/2:lo+1+i*(hi-lo-2)/(n-1);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const x=sample(x0,x1,i,cols),y=sample(y0,y1,j,rows);
+    let el=doc.elementFromPoint(x,y);
+    for(let depth=0;depth<4&&el?.shadowRoot;depth++){
+      const child=el.shadowRoot.elementFromPoint(x,y);
+      if(!child||child===el)break;
+      el=child;
+    }
+    if(!el||seen.has(el))continue;
+    seen.add(el);
+    if(!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+    if(el.closest(controls))return true;
+    // Avoid traversing whole subtrees (or large feeds) at every point.
+    const nodes=el.childNodes;
+    for(let n=0;n<Math.min(nodes.length,64);n++){
+      const text=nodes[n];
+      if(text.nodeType!==3||!text.length||!text.data.trim())continue;
+      range.selectNodeContents(text);
+      for(const box of range.getClientRects()){
+        if(box.bottom<=y0||box.top>=y1||box.right<=x0||box.left>=x1||!box.width)continue;
+        const hit=doc.elementFromPoint((Math.max(x0,box.left)+Math.min(x1,box.right))/2,
+          (Math.max(y0,box.top)+Math.min(y1,box.bottom))/2);
+        if(hit===el||hit===el.getRootNode().host)return true;
+      }
+    }
+  }
+  return false;
+}
+
+function watchRailOverlap(emit){
+  let regions,timer,observer,previous,last=-Infinity;
+  function inspect(){
+    timer=undefined;
+    if(!regions||document.hidden)return;
+    last=performance.now();
+    const left=railHitsContent(document,regions.left,window.innerWidth,window.innerHeight);
+    const right=railHitsContent(document,regions.right,window.innerWidth,window.innerHeight);
+    const top=regions.top?railHitsContent(document,regions.top,window.innerWidth,window.innerHeight):undefined;
+    if(previous?.left===left&&previous.right===right&&previous.top===top)return;
+    previous=top===undefined?{left,right}:{left,right,top};
+    emit('rail-overlap',previous);
+  }
+  function schedule(){
+    if(!regions||document.hidden||timer!==undefined)return;
+    timer=setTimeout(inspect,Math.max(0,Math.ceil(120-(performance.now()-last))));
+  }
+  ipcRenderer.on('rail-regions',(_event,boxes)=>{
+    regions=boxes?.left||boxes?.right||boxes?.top?boxes:null;
+    if(!regions){
+      clearTimeout(timer);timer=undefined;previous=undefined;
+      observer?.disconnect();observer=undefined;
+      return;
+    }
+    if(!observer){
+      observer=new MutationObserver(schedule);
+      observer.observe(document,{subtree:true,childList:true,characterData:true});
+    }
+    schedule();
+  });
+  for(const type of ['load','scroll','resize','pageshow','visibilitychange'])
+    window.addEventListener(type,schedule,{capture:true,passive:true});
+}
+
 // Runs only in the isolated world of the main frame of a guest. No APIs are exported to pages.
 if (process.isMainFrame) {
   const emit = (channel, value) => ipcRenderer.sendToHost(channel, value);
+  watchTabScroll(emit)
+  watchRailOverlap(emit)
   watchReader(emit);
   watchImageCopy(emit);
   let position = null;

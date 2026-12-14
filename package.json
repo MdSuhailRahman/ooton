@@ -1,7 +1,7 @@
 {
   "name": "ooton-browser",
   "productName": "OOton",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "OOton desktop browser and mobile web app",
   "private": true,
   "type": "module",
@@ -20,7 +20,8 @@
     "build:pwa": "npm run typecheck && vite build --mode pwa --outDir dist-pwa && node scripts/finish-pwa.mjs",
     "serve:pwa": "node scripts/serve-pwa.mjs",
     "test:ui": "node --test tests/ui/*.test.cjs",
-    "package:dmg": "npm run package:mac && python3 scripts/package-dmg.py"
+    "package:dmg": "npm run package:mac && python3 scripts/package-dmg.py",
+    "package:public": "npm test && npm run build && node scripts/public-release.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.4.0",
@@ -63,6 +64,26 @@
           "path": "/Applications"
         }
       ]
+    },
+    "appId": "local.ooton.browser",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OOton-${version}-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "OOton-${version}-Setup.exe"
     }
+  },
+  "publicRelease": {
+    "repository": "mdsuhailrahman/ooton"
   }
 }

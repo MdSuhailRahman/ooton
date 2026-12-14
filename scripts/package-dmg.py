@@ -221,7 +221,7 @@ def run(*args):
 
 
 def main():
-    archive = ROOT / 'release/OOton-mac-arm64.zip'
+    archive = Path(os.environ.get('DEEPSEARCH_RELEASE_DIR', ROOT / 'release')) / 'OOton-mac-arm64.zip'
     output = Path(sys.argv[1]) if len(sys.argv)>1 else ROOT / 'release' / DMG['artifactName'].replace('${version}', PACKAGE['version'])
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
