@@ -2,13 +2,13 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton is a desktop browser for Windows and Mac.
 
-**[Windows x64](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Setup.exe)** · **[Mac with Apple silicon](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Mac.dmg)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.1)
+**[Windows x64 · 1.2.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Setup.exe)** · **[Mac with Apple silicon · 1.2.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.1/OOton-1.2.1-Mac.dmg)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.1)
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
 ## Explore the CSS
 
-[Open the wallpaper stylesheet](src/personal-wallpapers.css) to see how OOton arranges photos in Settings. You can read the code here on GitHub without installing the browser.
+In OOton 1.2.6, [the React component](src/PersonalWallpapers.tsx#L124-L134) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
 
 ```css
 .wallpaper-grid {
@@ -21,7 +21,7 @@ Group related tabs, compare two pages side by side and keep your place when you 
 
 When the window gets wider, CSS Grid fits more photo cards into each row. The cards share the remaining space. On a very narrow screen, the minimum width shrinks to fit the container. Try changing `110px` to `150px` to see how the number of columns changes.
 
-The previews use `aspect-ratio: 16/10` and `object-fit: cover` so portrait and landscape photos fill the same frame without stretching. The `[aria-pressed=true]` selector adds an outline to the selected photo.
+The previews use `aspect-ratio: 16/10` and `object-fit: cover` so portrait and landscape photos fill the same frame without stretching. When you choose a photo, the button’s `aria-pressed` value changes to `true`. The CSS rule `.wallpaper-preview[aria-pressed=true]` gives that button an outline in the accent color.
 
 ## Liquid Glass
 
@@ -55,7 +55,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 The Windows installer is unsigned. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
 
-- **Windows** — Run Setup and choose the destination folder. If SmartScreen reports an unrecognized app you trust and have verified, choose **More info → Run anyway**.
+- **Windows** — Close OOton, run Setup and choose a destination folder.
 - **macOS** — Drag OOton into Applications. For a verified copy you trust, try **Right-click → Open**. Newer systems may require [Apple’s first-launch steps](https://support.apple.com/en-us/102445).
 
 Choose **Check for Updates** in the OOton menu on macOS or the Help menu on Windows. OOton checks for newer releases, verifies the signed update details and installer hash, then opens the installer with your approval.
