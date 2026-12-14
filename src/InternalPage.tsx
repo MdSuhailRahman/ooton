@@ -11,6 +11,7 @@ import Icon,{type Glyph} from './Icons'
 import {openImporter} from './ChromeImport'
 import {Profiles} from './Profiles'
 import PasswordPage from './PasswordPage'
+import SoftwareUpdate from './SoftwareUpdate'
 import {privacyOptions} from './privacyOptions'
 import {parseHistoryQuery} from './productivity'
 import './internal.css'
@@ -64,12 +65,12 @@ function SettingsPage({prefs,onPrefs,onOpen,profile,profileSettings,onReplayLaun
     return () => window.removeEventListener('ooton-wallpaper-settings',show)
   },[])
   useEffect(()=>{if(profileSettings&&profile)choose('Profiles')},[profileSettings])
-  return <PageFrame title="Settings"  extra={window.nativeBrowser?.chromeImport&&<button onClick={openImporter}><Icon name="download" size={16}/>Import from Chrome</button>} categories={[...(profile?[['Profiles','workspaces'] as PageCategory]:[]),...settingsGroups.flatMap((s,i)=>s==='Privacy & AI' && !window.nativeBrowser?.screenQwen?.visualStatus ? [] : [[s,settingIcons[i]] as PageCategory])]} group={group} choose={g=>{choose(g);search('');setReset(false)}} query={query} search={search}
-    searchDisabled={group==='Profiles'} action={group!=='Profiles' && group!=='Privacy & AI' && <button className="ip-button" onClick={()=>setReset(true)}>Reset…</button>}>
+  return <PageFrame title="Settings"  extra={window.nativeBrowser?.chromeImport&&<button onClick={openImporter}><Icon name="download" size={16}/>Import from Chrome</button>} categories={[...(profile?[['Profiles','workspaces'] as PageCategory]:[]),...settingsGroups.flatMap((s,i)=>s==='Privacy & AI' && !window.nativeBrowser?.screenQwen?.visualStatus ? [] : [[s,settingIcons[i]] as PageCategory]),...(window.nativeBrowser?.updates?[['Software Update','download'] as PageCategory]:[])]} group={group} choose={g=>{choose(g);search('');setReset(false)}} query={query} search={search}
+    searchDisabled={group==='Profiles'||group==='Software Update'} action={group!=='Software Update' && group!=='Profiles' && group!=='Privacy & AI' && <button className="ip-button" onClick={()=>setReset(true)}>Reset…</button>}>
     {reset&&<Confirm title={'Restore default preferences for '+group+'?'} accept="Reset" onClose={()=>setReset(false)} onAccept={async()=>{
       if (group==='New Tab & Discover' && !await restoreBuiltInWallpaper()) {setReset(false);return}
       const keys=preferences[group];onPrefs({...prefs,...Object.fromEntries(keys.map(k=>[k,DEFAULT_PREFS[k]]))});setReset(false)}}/>}
-    {group==='Profiles' && profile?<><Profiles profile={profile} edit/>{!profile.guest&&<button className="profile-replay" onClick={()=>onOpen('ooton://welcome')}>Replay Welcome Setup</button>}</>:<Settings group={group} query={query} prefs={prefs} onChange={onPrefs} onPasswords={()=>onOpen('ooton://passwords')} onReplayLaunch={onReplayLaunch}/>}
+    {group==='Software Update'?<SoftwareUpdate/>:group==='Profiles' && profile?<><Profiles profile={profile} edit/>{!profile.guest&&<button className="profile-replay" onClick={()=>onOpen('ooton://welcome')}>Replay Welcome Setup</button>}</>:<Settings group={group} query={query} prefs={prefs} onChange={onPrefs} onPasswords={()=>onOpen('ooton://passwords')} onReplayLaunch={onReplayLaunch}/>}
   </PageFrame>
 }
 interface Props {profile?:OotonProfile;profileSettings?:number;route:InternalRoute;prefs:Prefs;onPrefs(value:Prefs):void;sites:BrowserTab[];source?:string;visible:boolean;onOpen(url:string):void;onFill(login:string,origin:string,id:string):Promise<string>;onReplayLaunch():void}

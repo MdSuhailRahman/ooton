@@ -2,6 +2,14 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('nativeBrowser', {
   isElectron: true,
+  ...(process.argv.includes('--ooton-local-updates') && {updates:{
+    run:(action,value)=>ipcRenderer.invoke('software-update',action,value),
+    subscribe(fn){
+      const cb=(_,state)=>fn(state);
+      ipcRenderer.on('software-update-state',cb);
+      return ()=>ipcRenderer.removeListener('software-update-state',cb);
+    }
+  }}),
   whenWindowShown: () => ipcRenderer.invoke('window-shown'),
   profile: JSON.parse(decodeURIComponent(process.argv.find(a=>a.startsWith('--ooton-context=')).slice('--ooton-context='.length))),
   wallpapers: {

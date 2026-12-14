@@ -1,8 +1,8 @@
-# OOton 1.2.4
+# OOton 1.2.5
 
 OOton is a desktop browser built with React, TypeScript, CSS and Electron.
 
-New personal photos use a separate encryption key for each profile, stored in the macOS login Keychain. Guest windows cannot access the saved photos.
+The Software Update panel adds support for checking a local build folder and verifying a signed update before restarting. This archive has no connection to the original build folder.
 
 ## Explore the CSS
 

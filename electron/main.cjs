@@ -359,7 +359,7 @@ function createWindow() {
     backgroundColor: isMac ? '#00000000' : '#1b1d1b',
     ...(process.platform === 'win32' && {icon:path.join(__dirname,'../dist/art/deepsearch-512.png')}),
     ...(isMac && { vibrancy: 'under-window', visualEffectState: 'followWindow', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 20 } }),
-    webPreferences: { ...(profiles.guest && {partition:'guest-shell-'+profiles.current().id}), additionalArguments:['--ooton-context='+encodeURIComponent(JSON.stringify({...profiles.current(),partition:guestPartition,secondary:[...shells].length>0}))], preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, webviewTag: true, backgroundThrottling: true },
+    webPreferences: { ...(profiles.guest && {partition:'guest-shell-'+profiles.current().id}), additionalArguments:[...(localUpdates?['--ooton-local-updates']:[]),'--ooton-context='+encodeURIComponent(JSON.stringify({...profiles.current(),partition:guestPartition,secondary:[...shells].length>0}))], preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, webviewTag: true, backgroundThrottling: true },
   });
   const host = win.webContents;
   host.session.setPermissionCheckHandler(() => false);
@@ -386,7 +386,11 @@ function createWindow() {
   return win;
 }
 
-let checkForUpdates;
+let checkForUpdates, localUpdates;
+ipcMain.handle('software-update',(event,action,value)=>{
+  if(!localUpdates || !trustedShell(event))throw Error('Open Software Update in an OOton window.');
+  return localUpdates.action(action,value);
+});
 function installMenu() {
   const item = (label, accelerator, command) => ({ label, accelerator, click() {
     BrowserWindow.getFocusedWindow()?.webContents.send('shell-command', command);
@@ -663,13 +667,32 @@ app.whenReady().then(async () => {
   configureSession(guestPartition);
   configureSession(peekPartition);
   const releaseFile = path.join(__dirname, '../release-channel.json');
-  if (isMac) checkForUpdates = require('./mac-updates.cjs').configureUpdates({
+  const localFile = path.join(__dirname, '../local-channel.json');
+  if (isMac && app.isPackaged && !profiles.guest && !existsSync(releaseFile) && existsSync(localFile)) {
+    const updater=()=>require(path.join(process.resourcesPath,'update-swap.node'));
+    const native={
+      anotherProfile:()=>updater().anotherProfile(),
+      exchange:(installed,staged)=>updater().exchange(installed,staged)
+    };
+    localUpdates=require('./local-updates.cjs').configureLocal({
+      app,config:require(localFile),native,
+      notify:options=>dialog.showMessageBox(options),
+      hasTransfers:()=>[...shells].some(id=>downloads.list(id).items.some(item=>!item.done)),
+      broadcast:state=>{
+        for(const id of shells)webContents.fromId(id)?.send('software-update-state',state);
+      },
+      restore:()=>{if(!BrowserWindow.getAllWindows().length)createWindow();}
+    });
+    checkForUpdates=localUpdates.menu;
+  } else if (isMac) checkForUpdates = require('./mac-updates.cjs').configureUpdates({
     app, updater:require('electron').autoUpdater,
     feed:app.isPackaged && existsSync(releaseFile) ? require(releaseFile).feed : null,
     notify:options=>dialog.showMessageBox(options)
   });
   installMenu();
-  showInitial(createWindow());
+  const firstWindow=createWindow();
+  firstWindow.once('ready-to-show',()=>void localUpdates?.start());
+  showInitial(firstWindow);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { app.quit(); });

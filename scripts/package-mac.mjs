@@ -8,6 +8,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {hardenFramework} from './mac-fuses.mjs'
 import updates from '../electron/mac-updates.cjs'
+import {publisher} from './local-publisher.mjs'
+import {manifestName} from '../electron/local-release.cjs'
 import passkeys from '../electron/passkeys.cjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -26,7 +28,7 @@ if (notary && identity === '-') throw Error('Notarization requires a Developer I
 if (feed && !notary) throw Error('Notarize the release before enabling its update feed.')
 const timestamp = identity === '-' ? '--timestamp=none' : '--timestamp'
 const archiveName = 'OOton-mac-arm64.zip'
-const runtimeFiles = ['main.cjs','local-html.cjs','mac-updates.cjs','profiles.cjs','profile-runtime.cjs','personal-photos.cjs','image-copy.cjs', 'site-media.cjs','privacy-shield.cjs','dangerous-sites.cjs','privacy-preload.cjs','private-navigation.cjs','favorite-icons.cjs','zoom-links.cjs','windows-vault.cjs','vault-prompt.html','vault-prompt.cjs', 'tab-url.cjs', 'preview-tabs.cjs', 'preload.cjs', 'guest.cjs','inline-logins.cjs', 'vault.cjs', 'downloads.cjs', 'news.cjs','verification.cjs','passkeys.cjs','device-auth.cjs','forecast.mjs','weather.cjs','qwen-screen.cjs','ocr-worker.cjs','qwen_reply.py','qwen_cpu.py']
+const runtimeFiles = ['main.cjs','local-html.cjs','mac-updates.cjs','local-updates.cjs','local-release.cjs','profiles.cjs','profile-runtime.cjs','personal-photos.cjs','image-copy.cjs', 'site-media.cjs','privacy-shield.cjs','dangerous-sites.cjs','privacy-preload.cjs','private-navigation.cjs','favorite-icons.cjs','zoom-links.cjs','windows-vault.cjs','vault-prompt.html','vault-prompt.cjs', 'tab-url.cjs', 'preview-tabs.cjs', 'preload.cjs', 'guest.cjs','inline-logins.cjs', 'vault.cjs', 'downloads.cjs', 'news.cjs','verification.cjs','passkeys.cjs','device-auth.cjs','forecast.mjs','weather.cjs','qwen-screen.cjs','ocr-worker.cjs','qwen_reply.py','qwen_cpu.py']
 
 function run(tool, args) {
   execFileSync(tool, args, { stdio: 'inherit' })
@@ -79,7 +81,7 @@ async function prepareFrameworks(contents) {
   }
 }
 
-async function writeRuntime(resources, pkg) {
+async function writeRuntime(resources, pkg, local) {
   const app = path.join(resources, 'app')
   await mkdir(path.join(app, 'electron'), { recursive: true })
   await writeFile(path.join(app, 'package.json'), JSON.stringify({
@@ -111,6 +113,14 @@ async function writeRuntime(resources, pkg) {
     '-target','arm64-apple-macos13.0','-DNAPI_VERSION=8','-I',nodeHeaders,
     '-framework','Foundation','-framework','Security',path.join(root,'electron/photo-key.m'),'-o',photoKey])
   sign(photoKey,bundleId+'.photo-key')
+  if (local) {
+    const swap=path.join(resources,'update-swap.node')
+    run('/usr/bin/xcrun',['clang','-Os','-fobjc-arc','-bundle','-undefined','dynamic_lookup',
+      '-target','arm64-apple-macos13.0','-DNAPI_VERSION=8','-I',nodeHeaders,
+      '-framework','AppKit',path.join(root,'electron/update-swap.m'),'-o',swap])
+    sign(swap,bundleId+'.update-swap')
+    await writeFile(path.join(app,'local-channel.json'),JSON.stringify(local.config))
+  }
   const auth=path.join(resources,'owner-auth')
   await copyFile(path.join(dist,'owner-auth'),auth)
   await chmod(auth,0o755)
@@ -205,7 +215,8 @@ async function packageApp() {
     run('/usr/bin/ditto', ['--norsrc', '--qtn', official, app])
     await rm(path.join(resources, 'default_app.asar'), { force: true })
     await copyFile(path.join(root, 'assets', 'OOton.icns'), path.join(resources, iconFile))
-    await writeRuntime(resources, pkg)
+    const local = !feed && identity==='-' && !process.env.DEEPSEARCH_RELEASE_DIR ? await publisher(root,release) : null
+    await writeRuntime(resources, pkg, local)
     await hardenFramework(path.join(contents,'Frameworks','Electron Framework.framework','Versions','A','Electron Framework'))
     await prepareFrameworks(contents)
     await rename(path.join(contents, 'MacOS', 'Electron'), path.join(contents, 'MacOS', appName))
@@ -265,7 +276,8 @@ async function packageApp() {
     }
     // Check every nested signature again. The synced folder can reattach its own FinderInfo.
     run('/usr/bin/codesign', ['--verify', '--deep', stagedApp])
-    await publish(stage, [bundleName, archiveName])
+    if (local) await local.write(stage,stagedApp,pkg.version)
+    await publish(stage, [bundleName, archiveName,...(local?[manifestName]:[])])
     published = true
     console.log('Built ' + path.join(release, bundleName))
     console.log('Archived ' + path.join(release, archiveName))

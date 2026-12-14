@@ -1,6 +1,14 @@
 export {};
 
 declare global {
+  interface UpdateStatus {
+    current:string
+    next?:string
+    automatic:boolean
+    phase:'idle'|'current'|'checking'|'available'|'installing'|'restarting'|'error'
+    checked:number
+    message:string
+  }
   interface PersonalWallpaperState {
     active: string | null
     items: {id:string; preview:string}[]
@@ -39,6 +47,10 @@ declare global {
   interface Window {
     nativeBrowser?: {
       profile?: OotonProfile & {partition:string;secondary?:boolean}
+      updates?: {
+        run(action:'state'|'install'|'check'|'automatic',value?:boolean):Promise<UpdateStatus>
+        subscribe(fn:(state:UpdateStatus)=>void):()=>void
+      }
       wallpapers?: {
         run(action:'read'):Promise<PersonalWallpaperState>
         run(action:'add',value:{image:string;preview:string}[]):Promise<PersonalWallpaperState>
