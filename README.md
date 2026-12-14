@@ -6,6 +6,23 @@ Group related tabs, compare two pages side by side and keep your place when you 
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
+## Explore the CSS
+
+[Open the wallpaper stylesheet](src/personal-wallpapers.css) to see how OOton arranges photos in Settings. You can read the code here on GitHub without installing the browser.
+
+```css
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(110px, 100%), 1fr));
+  gap: 10px;
+  margin: 6px 3px 8px;
+}
+```
+
+When the window gets wider, CSS Grid fits more photo cards into each row. The cards share the remaining space. On a very narrow screen, the minimum width shrinks to fit the container. Try changing `110px` to `150px` to see how the number of columns changes.
+
+The previews use `aspect-ratio: 16/10` and `object-fit: cover` so portrait and landscape photos fill the same frame without stretching. The `[aria-pressed=true]` selector adds an outline to the selected photo.
+
 ## Liquid Glass
 
 On New Tab, the controls stay in view. When the dock, tab rail or top-right controls cover part of a webpage, they move out of the way independently. Move the pointer to the nearest edge to bring them back, or choose **Pin Chrome** from the profile menu to keep them visible.
@@ -42,5 +59,3 @@ The Windows installer is unsigned. The Mac app has a local signature and has not
 - **macOS** — Drag OOton into Applications. For a verified copy you trust, try **Right-click → Open**. Newer systems may require [Apple’s first-launch steps](https://support.apple.com/en-us/102445).
 
 Choose **Check for Updates** in the OOton menu on macOS or the Help menu on Windows. OOton checks for newer releases, verifies the signed update details and installer hash, then opens the installer with your approval.
-
-This repository contains the release guide and screenshots. The development project is private.
