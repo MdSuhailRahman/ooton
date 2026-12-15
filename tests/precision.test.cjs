@@ -7,7 +7,7 @@ const src=path.join(temp,'src');
 fs.mkdirSync(src);
 fs.mkdirSync(path.join(temp,'electron'));
 fs.copyFileSync(require.resolve('../electron/tab-url.cjs'),path.join(temp,'electron/tab-url.cjs'));
-for(const file of ['session','internalRoutes','searchSuggestions','weather']){
+for(const file of ['mobileProfile','session','internalRoutes','searchSuggestions','weather']){
   const input=fs.readFileSync(path.join(__dirname,'../src',file+'.ts'),'utf8');
   const compiled=ts.transpileModule(input,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
   fs.writeFileSync(path.join(src,file+'.js'),compiled.outputText);

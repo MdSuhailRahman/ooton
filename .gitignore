@@ -10,3 +10,6 @@ dist-pwa/
 *.key
 *.mobileprovision
 .DS_Store
+
+*.jks
+*.keystore

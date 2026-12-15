@@ -34,7 +34,7 @@ export function railTimer(show:(side:Side,open:boolean)=>void){
   }}
 }
 
-export function useRailPeek(profileId?:string){
+export function useRailPeek(profileId?:string,horizontal=false){
   const key='ooton.pinChrome.'+(profileId||'Default')
   const [pinned,setPinned]=useState(()=>{try{return localStorage.getItem(key)==='on'}catch{return false}})
   const [visible,setVisible]=useState({left:false,right:false,top:false})
@@ -46,7 +46,9 @@ export function useRailPeek(profileId?:string){
     const move=(e:PointerEvent)=>{
       if(e.pointerType==='touch')return
       const rail=e.target instanceof Element?e.target.closest('.rail-island,.tab-spine,.title-actions'):null
-      peek.point(rail?rail.classList.contains('title-actions')?'top':rail.classList.contains('tab-spine')?'right':'left':edgeAt(e.clientX,innerWidth,e.clientY))
+      const side=edgeAt(e.clientX,innerWidth,e.clientY)
+      const strip=horizontal && e.clientY<=16 && e.clientX>=70 && side!=='top'
+      peek.point(rail?rail.classList.contains('title-actions')?'top':rail.classList.contains('tab-spine')?'right':'left':strip?'right':horizontal&&side==='right'?null:side)
     }
     const sync=(e:StorageEvent)=>{if(e.key===key)setPinned(e.newValue==='on')}
     window.addEventListener('pointermove',move,true)
@@ -60,7 +62,7 @@ export function useRailPeek(profileId?:string){
       document.documentElement.removeEventListener('pointerleave',leave)
       peek.dispose()
     }
-  },[key,peek])
+  },[key,peek,horizontal])
   function toggle(){
     try{localStorage.setItem(key,pinned?'off':'on')}catch{/* The toggle still works in memory. */}
     setPinned(!pinned)

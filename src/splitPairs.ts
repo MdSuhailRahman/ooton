@@ -1,9 +1,10 @@
+import {phoneKey} from './mobileProfile'
 import {isTabURL} from '../electron/tab-url.cjs'
 import {internalRoute} from './internalRoutes'
 import {newTab, type Session} from './session'
 
 export interface SplitPair { id:string; name:string; left:string; right:string; ratio:number }
-export const pairKey='ooton.split-pairs.v1'
+export const pairKey=phoneKey('ooton.split-pairs.v1')
 
 export function reusablePage(value:unknown):value is string {
   if(typeof value!=='string') return false

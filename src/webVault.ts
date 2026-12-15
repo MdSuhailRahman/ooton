@@ -1,5 +1,6 @@
+import {phoneKey} from './mobileProfile'
 // Origin-local PWA vault. Only encrypted records and wrapped keys are written to storage.
-const storageName = 'deepsearch.web-vault.v1'
+const storageName = phoneKey('deepsearch.web-vault.v1')
 const utf8 = new TextEncoder()
 const phraseContext = utf8.encode('Deepsearch vault recovery 1')
 const deviceContext = utf8.encode('Deepsearch vault device 1')

@@ -1,0 +1,3 @@
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+vendor/mobile-tutor/model.onnx binary

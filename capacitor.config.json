@@ -1,0 +1,7 @@
+{
+  "appId": "com.mdsuhailrahman.ooton",
+  "appName": "OOton",
+  "webDir": "dist-pwa",
+  "server": {"androidScheme": "https", "hostname": "localhost"},
+  "android": {"allowMixedContent": false, "webContentsDebuggingEnabled": false, "adjustMarginsForEdgeToEdge": "force"}
+}

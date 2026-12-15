@@ -3,6 +3,7 @@ import {
   type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent,
 } from 'react'
 import './pages.css'
+import {MobilePage,android} from './MobilePage'
 import { internalRoute, type InternalRoute } from './internalRoutes'
 import { recordVisit,recordVisitIcon } from './browsingHistory'
 import { flushSync } from 'react-dom'
@@ -48,6 +49,7 @@ export interface PagesApi {
   focus(): void
 }
 interface Props {
+  phone?:boolean
   tabs: PageTab[]
   activeId: string
   focusedId: string
@@ -577,7 +579,8 @@ const Pages = forwardRef<PagesApi, Props>(function Pages(props, ref) {
     const move = (event: PointerEvent) => {
       if (event.pointerId !== dragPointer.current) return
       const bounds = el.getBoundingClientRect()
-      if(bounds.width)next=clamp((event.clientX-bounds.left)/bounds.width,.22,.78)
+      if(latest.current.phone&&bounds.height)next=clamp((event.clientY-bounds.top)/bounds.height,.22,.78)
+      else if(bounds.width)next=clamp((event.clientX-bounds.left)/bounds.width,.22,.78)
       if(!pending)pending=requestAnimationFrame(paint)
     }
     const stop = () => {
@@ -617,21 +620,24 @@ const Pages = forwardRef<PagesApi, Props>(function Pages(props, ref) {
       const bookmarkKey = tab.id + ':' + (tab.segment ?? '')
       if (!route && !isHome(tab.url) && !bookmarks.current.has(bookmarkKey)) bookmarks.current.set(bookmarkKey, {})
       return <section key={tab.id} data-tab-id={tab.id} style={{'--tab-content-zoom':tab.contentZoom??1} as CSSProperties} data-focused={tab.id === props.focusedId || undefined} inert={pane==='background'} tabIndex={-1} className={'np-pane np-' + pane}
-        aria-hidden={pane === 'background'} aria-label={pane === 'secondary' ? 'Right page' : 'Browser page'}
+        aria-hidden={pane === 'background'} aria-label={pane === 'secondary' ? props.phone?'Bottom page':'Right page' : 'Browser page'}
         onFocusCapture={() => focus(tab.id)} onPointerDownCapture={() => focus(tab.id)}>
         {(route==='v3'||(tab.ultra && isWeb(tab.url))) && !tab.previewId && props.renderUltra(tab.id)}
-        {route==='v3' ? null : tab.previewId ? <PreviewPane id={tab.previewId} visible={pane!=='background' && !overlayOpen && !dragging}/> : route ? props.renderInternal(tab.id, route) : isHome(tab.url) ? renderHome?.(tab.id) : <WebPage key={bookmarkKey} tab={tab} pane={pane} bookmark={bookmarks.current.get(bookmarkKey)!} onBranch={props.onBranch}
+        {route==='v3' ? null : tab.previewId ? <PreviewPane id={tab.previewId} visible={pane!=='background' && !overlayOpen && !dragging}/> : route ? props.renderInternal(tab.id, route) : isHome(tab.url) ? renderHome?.(tab.id) : !window.nativeBrowser&&(props.phone||android)&&isWeb(tab.url)?
+          <MobilePage key={bookmarkKey} tab={tab} visible={pane!=='background'&&!overlayOpen&&!dragging} update={onUpdate} focus={focus}/>
+          : <WebPage key={bookmarkKey} tab={tab} pane={pane} bookmark={bookmarks.current.get(bookmarkKey)!} onBranch={props.onBranch}
           onSwipe={props.onSwipe} register={register} onUpdate={onUpdate} onDock={onDock} onFocus={focus} onPagePress={props.onPagePress} overlayOpen={overlayOpen}/>}
       </section>
     })}
-    {split && <div className="np-separator" role="separator" aria-label="Resize split view" aria-orientation="vertical"
+    {split && <div className="np-separator" role="separator" aria-label="Resize split view" aria-orientation={props.phone?'horizontal':'vertical'}
       aria-valuemin={22} aria-valuemax={78} aria-valuenow={Math.round(ratio * 100)} tabIndex={0}
       onPointerDown={startResize}
       onDoubleClick={() => setRatio(.5)}
       onKeyDown={e => {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home') return
+        const [before,after]=props.phone?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight']
+        if (![before,after,'Home'].includes(e.key)) return
         e.preventDefault()
-        setRatio(value => e.key === 'Home' ? .5 : clamp(value + (e.key === 'ArrowRight' ? .025 : -.025), .22, .78))
+        setRatio(value => e.key === 'Home' ? .5 : clamp(value + (e.key === after ? .025 : -.025), .22, .78))
       }} />}
   </div>
 })

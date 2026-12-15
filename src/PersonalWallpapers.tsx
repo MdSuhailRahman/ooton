@@ -4,7 +4,9 @@ import {photoTypes, photoError, prepareWallpaper} from './personalPhotos'
 import {wallpaperThemes, type WallpaperTheme} from './wallpapers'
 import './personal-wallpapers.css'
 
-const api = window.nativeBrowser?.profile?.guest ? undefined : window.nativeBrowser?.wallpapers
+import {webWallpapers} from './webWallpapers'
+const api = window.nativeBrowser?.profile?.guest ? undefined : window.nativeBrowser?.wallpapers ??
+  (!window.nativeBrowser && typeof indexedDB!=='undefined'?webWallpapers:undefined)
 const listeners = new Set<() => void>()
 let collection:PersonalWallpaperState = {active:null, items:[], photo:null, unavailable:false, revision:-1}
 let busy = false

@@ -8,7 +8,7 @@ function bindKeyboard(contents, send, isMac=process.platform === 'darwin') {
     if(input.alt && !input.meta && !input.control && !input.shift){
       // On a Mac, Option changes the character, but the physical key is stable.
       const digit=/^Digit([1-9])$/.exec(input.code)?.[1] || (/^[1-9]$/.test(key)?key:null);
-      const action=input.code==='Backslash'||key==='\\'?'pin-chrome':digit?'tab-number-'+digit:null;
+      const action=input.code==='KeyT'||key==='t'?'tab-layout':input.code==='Backslash'||key==='\\'?'pin-chrome':digit?'tab-number-'+digit:null;
       if(action){event.preventDefault();if(!input.isAutoRepeat)send(action);}
       return;
     }

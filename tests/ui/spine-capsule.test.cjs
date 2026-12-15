@@ -10,6 +10,7 @@ test('the same glass capsule holds collapsed beads, expands and supports keyboar
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width:1280,height:800}, serviceWorkers:'block'});
   await page.route('**/*', route => new URL(route.request().url()).origin === site.url ? route.continue() : route.abort());
+  await page.addInitScript(()=>localStorage.setItem('ooton.tabLayout.Default','vertical'));
   await page.goto(site.url);
   const dock = page.getByRole('navigation',{name:'Open tabs'});
   const add = dock.getByRole('button',{name:'New tab',exact:true});

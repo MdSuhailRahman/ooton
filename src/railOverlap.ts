@@ -22,7 +22,7 @@ export function projectRail(rail:Box,page:Box):Box|undefined{
   if(right>left&&bottom>top)return {left,right,top,bottom}
 }
 
-export function useRailOverlap(enabled:boolean,primary:string,secondary?:string){
+export function useRailOverlap(enabled:boolean,primary:string,secondary?:string,horizontal=false){
   const [covered,setCovered]=useState(clear)
   useLayoutEffect(()=>{
     setCovered(clear)
@@ -68,7 +68,7 @@ export function useRailOverlap(enabled:boolean,primary:string,secondary?:string)
       const style=getComputedStyle(spine!)
       const r=innerWidth-parseFloat(style.right)
       const left={left:l,right:l+a.width,top:a.top,bottom:a.bottom}
-      const right={left:r-parseFloat(style.getPropertyValue('--spine-width')),right:r,top:b.top,bottom:b.bottom}
+      const right=horizontal?actionBox(spine!,{left:0,top:0}):{left:r-parseFloat(style.getPropertyValue('--spine-width')),right:r,top:b.top,bottom:b.bottom}
       const top=actionBox(actions!,actions!.parentElement!.getBoundingClientRect())
       const live=Array.from(pages!.querySelectorAll<Guest>('.np-pane:not(.np-background) webview.np-guest'))
       for(const guest of reports.keys())if(!live.includes(guest))detach(guest)
@@ -103,6 +103,6 @@ export function useRailOverlap(enabled:boolean,primary:string,secondary?:string)
       for(const guest of reports.keys())detach(guest)
       observer.disconnect()
     }
-  },[enabled,primary,secondary])
+  },[enabled,primary,secondary,horizontal])
   return enabled?covered:clear
 }

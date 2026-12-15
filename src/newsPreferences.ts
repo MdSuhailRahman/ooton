@@ -1,9 +1,10 @@
+import {phoneKey} from './mobileProfile'
 import { useSyncExternalStore } from 'react'
 export const topics:NewsTopic[]=['Tech & AI','Sports','Gaming','World']
 export type NewsFilter = 'For You' | NewsTopic
 export type Cut = { kind:'hidden'|'muted'|'excluded'; value:string }
 type Choices = { filter:NewsFilter; hidden:string[]; muted:string[]; excluded:string[] }
-const key='deepsearch.discover.choices.v1'
+const key=phoneKey('deepsearch.discover.choices.v1')
 const defaults:Choices={filter:'For You',hidden:[],muted:[],excluded:[]}
 const listeners=new Set<()=>void>()
 let current:Choices

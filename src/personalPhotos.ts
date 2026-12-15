@@ -88,13 +88,13 @@ function renderPhoto(image:ImageBitmap, maxSize:number, square:boolean, quality:
   return new Promise<string>((resolve,reject) => {
     canvas.toBlob(blob => {
       canvas.width = canvas.height = 0
-      if (!blob || blob.type !== 'image/webp') return reject(Error('Could not prepare this photo.'))
+      if (!blob || !['image/webp','image/jpeg'].includes(blob.type)) return reject(Error('Could not prepare this photo.'))
       if (blob.size > 5 * 1024 * 1024) return reject(Error('Try a smaller photo.'))
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))
       reader.onerror = () => reject(Error('Could not read this photo.'))
       reader.readAsDataURL(blob)
-    },'image/webp',quality)
+    },typeof window!=='undefined' && !window.nativeBrowser && !document.createElement('canvas').toDataURL('image/webp',.01).startsWith('data:image/webp')?'image/jpeg':'image/webp',quality)
   })
 }
 

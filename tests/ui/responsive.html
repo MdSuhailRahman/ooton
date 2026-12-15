@@ -1,0 +1,127 @@
+<!doctype html><meta charset="utf-8"><title>OOton responsive checks</title>
+<style>body{background:#eef2fa;color:#151d32;font:14px system-ui;margin:0}iframe{flex:none;border:0;display:block}pre{padding:15px;white-space:pre-wrap}body:has(iframe[width="390"]){display:flex}</style>
+<iframe src="/" width="1280" height="800" title="OOton"></iframe><pre>Testing…
+</pre>
+<script type=module>
+const frame=document.querySelector('iframe'),log=s=>document.querySelector('pre').textContent+=s+'\n'
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+const el=q=>frame.contentDocument.querySelector(q)
+const all=q=>Array.from(frame.contentDocument.querySelectorAll(q))
+const button=name=>all('dialog[open] button').find(b=>b.textContent.trim()===name)
+const check=(name,ok)=>{log((ok?'PASS ':'FAIL ')+name);if(!ok)throw Error(name)}
+const wait=async(fn,timeout=6000)=>{const end=Date.now()+timeout;while(!fn()){if(Date.now()>end)throw Error('Timeout '+fn);await delay(60)}}
+const click=async q=>{(typeof q==='string'?el(q):q).click();await delay(120)}
+const resize=async(w,h)=>{frame.width=w;frame.height=h;await delay(320)}
+const key=async(key,code,mods={})=>{frame.contentDocument.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true,...mods}));await delay(270)}
+const fill=(q,s)=>{
+ const input=el(q),setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input),'value').set
+ setter.call(input,s);input.dispatchEvent(new Event('input',{bubbles:true}))
+}
+const box=q=>el(q).getBoundingClientRect()
+try{
+ await wait(()=>el('.browser-shell'));await delay(400)
+ if(location.search==='?phone'){await resize(390,844)}
+ else if(location.search==='?desktop'){await resize(1130,740)}
+ else{
+ check('Top tabs by default',el('.browser-shell').dataset.tabs==='horizontal'&&box('.tab-spine').y<100&&box('.tab-spine').height<=48)
+ const count=all('.spine-row').length
+ await click('.spine-new')
+ check('New tab',all('.spine-row').length===count+1)
+ await click('.spine-row.current .spine-close')
+ await key('T','KeyT',{ctrlKey:true,shiftKey:true})
+ check('Reopen closed tab',all('.spine-row').length===count+1)
+ await key('†','KeyT',{altKey:true})
+ check('Option T',el('.browser-shell').dataset.tabs==='vertical')
+ await delay(300)
+ check('Right spine',Math.abs(box('.tab-spine').right-1268)<2)
+ await click('[aria-label="Browser menu"]')
+ await click('.tab-layout button')
+ await delay(180)
+ check('Horizontal from menu',el('.browser-shell').dataset.tabs==='horizontal')
+ await key('Escape','Escape')
+ for(const w of [1200,768,767,320,390]){
+  await resize(w,w===320?568:844)
+  check('Tab placement at '+w,(box('.tab-spine').width===0)===(w<768))
+  const weather=box('.forecast-pill')
+  check('Weather fits '+w,weather.x>=0&&weather.right<=w+1&&weather.height===34)
+  check('Responsive at '+w,(box('.phone-controls').width>0)===(w<768)&&box('.titlebar').right<=w&&box('.address-form').width>40)
+ }
+ await click('.phone-controls [aria-label="New tab"]')
+ await click('.phone-controls [aria-haspopup]')
+ check('Two-column grid',box('.phone-card').width<190&&box('.phone-card').width>130)
+ await click('.phone-tag')
+ fill('[aria-label="Group name"]','Study')
+ await click('[aria-label="Rose"]')
+ await click(button('Create group'))
+ check('Group filter',all('.phone-card').length===1&&el('.phone-filters').textContent.includes('Study'))
+ await click(button('All'))
+ const n=all('.phone-card').length
+ await click('.phone-close')
+ check('Closed one card',all('.phone-card').length===n-1)
+ await click('.undo-tab')
+ await click('.phone-controls [aria-haspopup]')
+ check('Undo',all('.phone-card').length===n)
+ await click(button('Tools'))
+ await click(button('Top/Bottom Split View'))
+ check('Top/bottom split',box('.np-primary').bottom<box('.np-secondary').top&&box('.np-primary').width===390)
+ await click('.thumb-grip')
+ await click(button('Exit Split View'))
+ await click('.thumb-grip')
+ await click(button('Custom Wallpapers'))
+ check('Wallpaper picker',!!el('.personal-wallpapers input[type=file]')&&el('.phone-sheet').scrollWidth<=390)
+ await click(button('Done'))
+ frame.contentWindow.dispatchEvent(new CustomEvent('ooton-scroll',{detail:true}))
+ await wait(()=>el('.thumb-expand'))
+ await click('.thumb-expand')
+ check('Tap to expand',!el('.thumb-expand'))
+ await click('.phone-tutor')
+ fill('.phone-sheet textarea','Paris is the capital of France. Berlin is the capital of Germany.')
+ fill('.phone-sheet input','What is the capital of France?')
+ await delay(140)
+ await click(button('Find answer'))
+ await wait(()=>el('.phone-sheet output').textContent,35000)
+ check('Offline Tutor answered '+el('.phone-sheet output').textContent,el('.phone-sheet output').textContent==='Paris')
+ await click(button('Done'))
+ await click('.thumb-grip')
+ await click(el('.phone-editor button'))
+ fill('.phone-editor input','Research')
+ await delay(100)
+ await click(button('Create and switch'))
+ await wait(()=>el('.phone-controls')&&!el('dialog[open]'))
+ await click('.thumb-grip')
+ check('Profile switching',el('.phone-editor small').textContent==='Research'&&all('.spine-row').length===1)
+ await click(el('.phone-editor button'))
+ await click(button('Personal'))
+ await wait(()=>el('.phone-controls')&&!el('dialog[open]'))
+ check('Original tabs restored',all('.spine-row').length===n)
+ for(const route of ['History','Settings','Downloads','Passwords']){
+  await click('.phone-controls [aria-haspopup]')
+  await click(button(route))
+  await wait(()=>el('.np-primary .ds-page h1')?.textContent.trim()===route)
+  const region=el('.np-primary .ds-page')
+  check(route+' fits',region&&region.clientWidth>0&&region.scrollWidth<=region.clientWidth+1)
+ }
+ const bar=el('.titlebar')
+ function gesture(type,y){
+   const event=new Event(type,{bubbles:true,cancelable:true})
+   event.touches=event.changedTouches=[{clientX:142,clientY:y}]
+   bar.dispatchEvent(event)
+ }
+ gesture('touchstart',790);gesture('touchend',672)
+ await wait(()=>el('.phone-sheet'))
+ check('Swipe up opens Tools',!!button('Top/Bottom Split View'))
+ await click(button('Done'))
+ await wait(()=>frame.contentWindow.navigator.serviceWorker.controller,15000)
+ check('Offline shell and Tutor cached',!!(await caches.match('/index.html'))&&!!(await caches.match('/tutor/model.onnx')))
+
+ await resize(1024,700)
+ await click('.group-header')
+ await delay(300)
+ check('Folded group',box('.group-fold').width<2)
+ await click('.group-header')
+ await delay(300)
+ check('Expanded group',box('.group-fold').width>80)
+ log('Finished')
+ }
+}catch(e){log('FAILED '+e.message+' '+e.stack)}
+</script>

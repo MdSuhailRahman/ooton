@@ -1,9 +1,10 @@
+import {phoneKey} from './mobileProfile'
 import {historyRange,parseHistoryQuery,matchesHistorySite} from './productivity'
 import { useSyncExternalStore } from 'react'
 import type { Site } from './startSites'
 
 export type Visit = Site & { time: number; times?:number[] }
-const key = 'untitled.visits.v1'
+const key = phoneKey('untitled.visits.v1')
 const listeners = new Set<() => void>()
 let cache: Visit[] | undefined
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OOton</string>
+    <string name="title_activity_main">OOton</string>
+    <string name="package_name">com.mdsuhailrahman.ooton</string>
+    <string name="custom_url_scheme">com.mdsuhailrahman.ooton</string>
+</resources>

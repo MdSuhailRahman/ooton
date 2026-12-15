@@ -1,14 +1,22 @@
 # OOton
 
-Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton is a desktop browser for Windows and Mac.
+Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.2.6](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Setup.exe)** · **[Mac with Apple silicon · 1.2.6](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Mac.dmg)** · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.6/OOton-1.2.6-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.6)
+**[Windows x64 · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Setup.exe)** · **[Mac with Apple silicon · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Mac.dmg)** · **[Android · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.7)
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
+## What changed in 1.2.7
+
+**Desktop** opens with a floating row of tabs below the address bar. Choose your profile at the top right, then **Tabs → Vertical** to restore the right spine. Press **Option T** on Mac or **Alt T** on Windows to switch back. OOton remembers the layout in each profile.
+
+**On a phone**, swipe up from the bottom bar or tap its handle for profiles, wallpapers and top/bottom Split View. Drag the divider to resize the pages. Tap the tab count to see two columns of cards. Tap **Group** on a card to create a color group or pick an existing one. Swipe a card sideways to close it and tap **Undo** to reopen it. Scroll down on supported pages to shrink the bar, then scroll up or tap the pill to expand.
+
+The **AI Tutor** spark button opens a local English reading tool. Paste a short passage and ask a question about it. Android can also copy the current page text when you ask. The bundled MobileBERT model selects an answer from the first 300 tokens of the passage. It can make mistakes. Desktop Qwen Visual Tutor keeps its separate setup.
+
 ## Explore the CSS
 
-In OOton 1.2.6, [the React component](src/PersonalWallpapers.tsx#L124-L134) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
+In OOton 1.2.7, [the React component](src/PersonalWallpapers.tsx) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
 
 ```css
 .wallpaper-grid {
@@ -24,6 +32,8 @@ When the window gets wider, CSS Grid fits more photo cards into each row. The ca
 The previews use `aspect-ratio: 16/10` and `object-fit: cover` so portrait and landscape photos fill the same frame without stretching. When you choose a photo, the button’s `aria-pressed` value changes to `true`. The CSS rule `.wallpaper-preview[aria-pressed=true]` gives that button an outline in the accent color.
 
 [Explore all interface files](src/) · [See how the app puts the controls together](src/App.tsx) · [Read the desktop code](electron/)
+
+See the [horizontal tab styles](src/horizontal.css) and the [mobile sheet and split styles](src/thumb.css). The phone layout takes over below 768 CSS pixels.
 
 ## Liquid Glass
 
@@ -45,6 +55,7 @@ Right-click a tab and choose **Add to New Group**. Give it a name and choose Blu
 
 | Action | macOS | Windows |
 | --- | --- | --- |
+| Switch tab layout | ⌥ T | Alt T |
 | Reopen a closed tab | ⌘ ⇧ T | Ctrl Shift T |
 | Toggle Split View | ⌘ ⇧ S | Ctrl Shift S |
 | Switch to a numbered tab | ⌥ 1–9 | Alt 1–9 |
@@ -53,7 +64,7 @@ Right-click a tab and choose **Add to New Group**. Give it a name and choose Blu
 
 Reopen restores the last 15 closed tabs per profile, one at a time. Page position depends on the site loading the same content again.
 
-## Run the 1.2.6 source code
+## Run the 1.2.7 source code
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -64,14 +75,22 @@ npm run build
 npm start
 ```
 
-The optional visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
+Build the web app with `npm run build:pwa`. Run `node scripts/preview-responsive.mjs` and open its temporary loopback URL in a fresh browser context to run the layout and reading checks. Run `npx playwright install chromium` and `npm run test:ui` for the Playwright and Electron suites on a desktop with a graphical session.
 
-## Install the 1.2.6 preview
+For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, run `npm run build:pwa`, then `npx cap sync android`. In the android directory, run `./gradlew :app:assembleRelease` (Windows uses gradlew.bat). Sign your own build with your own keystore. Release keys are kept outside the repository.
+
+The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
+
+## Install the 1.2.7 preview
 
 The Windows installer is unsigned and has not been tested on a Windows PC. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
 
 - **Windows** — Close OOton, run Setup and choose a destination folder.
-- **macOS** — Open the DMG and drag OOton into Applications.
+- **macOS** — On an Apple silicon Mac, open the DMG and drag OOton into Applications.
+- **Android** — Download the signed APK on your phone, verify the checksum, open it from Files and choose Install. If Android asks for permission to install from this source, grant it only for this installation and turn it off afterward. Keep Android System WebView updated. The package is `com.mdsuhailrahman.ooton`. Web browsing requires HTTPS. Separate site sessions for extra profiles require WebView multi-profile support.
+- **iPhone / iPad** — The PWA ZIP is a static website bundle. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
+
+Android updates use the signed APK from the release page. An installed PWA receives changes from its web host.
 
 Choose **Check for Updates** in the OOton menu on macOS or the Help menu on Windows. OOton checks for newer releases, verifies the signed update details and installer hash, then opens the installer with your approval.
 

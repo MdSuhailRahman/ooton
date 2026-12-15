@@ -35,6 +35,7 @@ test('optical glass refracts the backdrop, tracks the pointer, and honors reduce
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE || undefined});
   t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width:1280,height:800}});
+  await page.addInitScript(()=>localStorage.setItem('ooton.tabLayout.Default','vertical'));
   await page.goto(site.url);
   const search=page.locator('.start-search').first(), rail=page.locator('.tab-spine');
   const backdrop=element=>getComputedStyle(element).backdropFilter;

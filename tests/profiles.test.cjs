@@ -9,7 +9,7 @@ function scratch(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ooton-test-'
 function source(name,modules={},globals={}) {
   const file=path.join(__dirname,'../src',name),out={};
   const {outputText}=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});
-  vm.runInNewContext(outputText,{require:k=>Object.hasOwn(modules,k)?modules[k]:require(k),exports:out,URL,crypto:global.crypto,...globals},{filename:file});
+  vm.runInNewContext(outputText,{require:k=>Object.hasOwn(modules,k)?modules[k]:k==='./mobileProfile'?source('mobileProfile.ts',{},globals):require(k),exports:out,URL,crypto:global.crypto,...globals},{filename:file});
   return out;
 }
 test('migration copies legacy shell state, encrypted vault and guest cookie partition only into Default',t=>{

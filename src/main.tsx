@@ -1,3 +1,4 @@
+import {Capacitor} from '@capacitor/core'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 
@@ -8,6 +9,6 @@ if(native?.profiles) {
     ()=>root.render(<App initialProfile={native.profile}/>))
 } else root.render(<App />)
 
-if(import.meta.env.MODE==='pwa' && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
+if(!Capacitor.isNativePlatform() && import.meta.env.MODE==='pwa' && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   window.addEventListener('load',()=>{void navigator.serviceWorker.register('./sw.js').catch(()=>{})})
 }

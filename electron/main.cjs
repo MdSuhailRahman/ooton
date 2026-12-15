@@ -285,7 +285,7 @@ function watchSideEdges(guest,host,send) {
     const bounds=win.getContentBounds();
     const cursor=mouse.globalX==null?require('electron').screen.getCursorScreenPoint():mouse;
     const x=(mouse.globalX??cursor.x)-bounds.x,y=(mouse.globalY??cursor.y)-bounds.y;
-    const side=mouse.type==='mouseLeave'||x<0||x>bounds.width?'off':y>=0&&y<=16&&x>=bounds.width-260?'top':x<=16?'left':x>=bounds.width-16?'right':'off';
+    const side=mouse.type==='mouseLeave'||x<0||x>bounds.width?'off':y>=0&&y<=16&&x>=bounds.width-260?'top':x<=16?'left':x>=bounds.width-16?'right':y>=0&&y<=16?'strip':'off';
     if(side!==previous){previous=side;send('rail-'+side);}
   });
 }

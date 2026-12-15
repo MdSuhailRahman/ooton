@@ -13,6 +13,7 @@ function fallbackTint(tab:BrowserTab) {
 }
 
 type Props = {
+  horizontal?:boolean
   tabs:BrowserTab[]; selected:string; splitIds:string[]
   onSelect(id:string):void; onClose(id:string):void; onNew():void
   peek:boolean; onHover(inside:boolean):void
@@ -68,14 +69,14 @@ function GroupPicker({picker,groups,choose,dismiss}:{picker:Picker;groups:TabGro
   </div>
 }
 
-export default function TabSpine({tabs,selected,splitIds,onSelect,onClose,onNew,onAction,onMove,onGroup,onToggleGroup,canReopen,peek,onHover}:Props) {
+export default function TabSpine({horizontal=false,tabs,selected,splitIds,onSelect,onClose,onNew,onAction,onMove,onGroup,onToggleGroup,canReopen,peek,onHover}:Props) {
   const [picker,setPicker]=useState<Picker>()
   const groups=[...new Map(tabs.flatMap(t=>t.group?[[t.group.id,t.group] as const]:[])).values()]
   const picking=tabs.find(t=>t.id===picker?.id)
   useEffect(()=>{if(picker&&!picking)finishMenu()},[picker,picking])
   const area=useRef<HTMLElement>(null),drag=useRef<string|null>(null),menuOpen=useRef(false)
   const [hovered,setExpanded]=useState(false),[drop,setDrop]=useState<{id:string;after:boolean}>()
-  const expanded=hovered||peek||!!picker
+  const expanded=horizontal||hovered||peek||!!picker
   const [menuActive,setMenuActive]=useState(false)
   const [menu,setMenu]=useState<PreviewMenu>()
   const menuEl=useRef<HTMLDivElement>(null)
@@ -95,7 +96,7 @@ export default function TabSpine({tabs,selected,splitIds,onSelect,onClose,onNew,
     const current=area.current?.querySelector('[aria-current="page"]')
     const anchor=current?.closest('.spine-group[data-collapsed=true]')?.querySelector('.group-header')??current
     anchor?.scrollIntoView({block:'nearest',inline:'nearest'})
-  },[selected])
+  },[selected,horizontal,tabs.length])
   useEffect(()=>{
     if(!menu)return
     menuEl.current?.showPopover()
@@ -152,14 +153,14 @@ export default function TabSpine({tabs,selected,splitIds,onSelect,onClose,onNew,
         onDragOver={e=>{
           if(!drag.current||drag.current===tab.id)return
           e.preventDefault();e.dataTransfer.dropEffect='move'
-          const b=e.currentTarget.getBoundingClientRect(),after=e.clientY>b.top+b.height/2
+          const b=e.currentTarget.getBoundingClientRect(),after=horizontal?e.clientX>b.left+b.width/2:e.clientY>b.top+b.height/2
           setDrop(old=>old?.id===tab.id&&old.after===after?old:{id:tab.id,after})
         }}
         onDrop={e=>{
           if(!drag.current)return
           e.preventDefault()
           const b=e.currentTarget.getBoundingClientRect()
-          onMove(drag.current,tab.id,e.clientY>b.top+b.height/2);endDrag()
+          onMove(drag.current,tab.id,horizontal?e.clientX>b.left+b.width/2:e.clientY>b.top+b.height/2);endDrag()
         }}>
         <button className="spine-select" draggable={expanded} onDragStart={e=>{drag.current=tab.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-deepsearch-tab',tab.id)}} onDragEnd={endDrag}
           aria-current={tab.id===selected?'page':undefined} aria-busy={!!tab.loading} aria-label={'Switch to '+title}
@@ -184,14 +185,17 @@ export default function TabSpine({tabs,selected,splitIds,onSelect,onClose,onNew,
         if(index>=0){e.preventDefault();void openMenu(tabs[index],index,bounds.left+8,bounds.bottom,true)}
         return
       }
-      if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+      const prevKey=horizontal?'ArrowLeft':'ArrowUp', nextKey=horizontal?'ArrowRight':'ArrowDown'
+      if(![prevKey,nextKey,'Home','End'].includes(e.key))return
       e.preventDefault()
-      if(id&&e.altKey&&e.key.startsWith('Arrow')){onAction(id,e.key==='ArrowUp'?'up':'down');focusTab(id);return}
+      if(id&&e.altKey&&e.key.startsWith('Arrow')){onAction(id,e.key===prevKey?'up':'down');focusTab(id);return}
       const items=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.spine-select,.spine-new,.group-header')).filter(el=>!el.closest('[inert]'))
       const index=items.indexOf(document.activeElement as HTMLButtonElement)
-      items[e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus()
+      items[e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key===prevKey?-1:1)+items.length)%items.length]?.focus()
     }}>
-    <div className="spine-stack">{blocks.map(({group,rows})=>{
+    <div className="spine-stack" onWheel={e=>{
+      if(horizontal&&!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollLeft+=e.deltaY
+    }}>{blocks.map(({group,rows})=>{
       if(!group)return row(rows[0])
       const current=rows.some(t=>t.id===selected)
       return <div key={group.id} className="spine-group" style={tint(group.color)} data-collapsed={group.collapsed} data-current={current}>

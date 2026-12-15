@@ -1,3 +1,4 @@
+import {phoneKey} from './mobileProfile'
 import { internalRoute, internalTitles, internalURL } from './internalRoutes'
 import type { PageTab } from './Pages'
 
@@ -70,7 +71,7 @@ export function resolveAddress(raw: string): string {
 
 export function restoreSession(): Session {
   try {
-    const value = JSON.parse((window.nativeBrowser?.profile?.secondary ? sessionStorage : localStorage).getItem('untitled.session.v1') || 'null')
+    const value = JSON.parse((window.nativeBrowser?.profile?.secondary ? sessionStorage : localStorage).getItem(phoneKey('untitled.session.v1')) || 'null')
     if (!value || !Array.isArray(value.tabs)) return freshSession()
     const ids = new Set<string>()
     const tabs: BrowserTab[] = []
@@ -111,7 +112,7 @@ export function initialSession(profile?:OotonProfile):Session {
 
 export function saveSession({ tabs, selected, splits, workspace }: Session) {
   try {
-    ;(window.nativeBrowser?.profile?.secondary ? sessionStorage : localStorage).setItem('untitled.session.v1', JSON.stringify({
+    ;(window.nativeBrowser?.profile?.secondary ? sessionStorage : localStorage).setItem(phoneKey('untitled.session.v1'), JSON.stringify({
       workspace, selected, splits, tabs: tabs.map(({ id, workspace, url, title, touched, favicon, muted, ultra, group }) => ({ id, workspace, url, title, touched, favicon, group, ...(ultra?{ultra:true}:{}), ...(muted?{muted:true}:{}) })),
     }))
   } catch { /* Private storage or a full disk can make persistence unavailable. */ }

@@ -1,3 +1,4 @@
+import {phoneKey} from './mobileProfile'
 import { useSyncExternalStore } from 'react'
 import { workspaces, type Workspace } from './session'
 import { selectWallpaper, type WallpaperTheme } from './wallpapers'
@@ -61,7 +62,7 @@ function readSites(value: unknown, fallback: Site[]): Site[] {
   return [...sites.values()]
 }
 
-const key = 'untitled.start-page.v1'
+const key = phoneKey('untitled.start-page.v1')
 function restore(): StartData {
   let saved
   try { saved = JSON.parse(localStorage.getItem(key) || 'null') } catch { /* Start with the defaults. */ }
