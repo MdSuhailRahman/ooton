@@ -4,12 +4,21 @@ import { internalRoute } from './internalRoutes'
 import SiteIcon from './SiteIcon'
 import { home, groupColors, type GroupColor, type TabGroup, type BrowserTab } from './session'
 
+// A site-provided color wins. Give otherwise identical new tabs distinct glass.
+const sliverTints=['#ff749f','#9490ff','#43d6a2','#dde5f1']
 function fallbackTint(tab:BrowserTab) {
   if(tab.tint)return tab.tint
   if(home(tab.url))return '#80b6aa'
   let code=0
   for(const c of new URL(tab.url).hostname)code=(code*31+c.charCodeAt(0))>>>0
   return 'hsl('+code%360+' 43% 63%)'
+}
+
+function TabGlass({tab,horizontal,index}:{tab:BrowserTab;horizontal:boolean;index:number}) {
+  // Keep the fallback shade attached to the keyed tab when its neighbors move.
+  const [shade]=useState(()=>sliverTints[index%sliverTints.length])
+  const color=horizontal ? tab.tint||shade : fallbackTint(tab)
+  return <span className="spine-color" style={{'--tab-color':color} as CSSProperties} aria-hidden="true">{tab.favicon&&<img alt="" draggable={false} src={tab.favicon} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}} key={tab.favicon}/>}</span>
 }
 
 type Props = {
@@ -148,7 +157,13 @@ export default function TabSpine({horizontal=false,tabs,selected,splitIds,onSele
     const index=indices.get(tab.id)!
       const blank=home(tab.url),title=tab.title||(blank?'New Tab':new URL(tab.url).hostname)
       return <div className={'spine-row'+(tab.id===selected?' current':'')+(tab.loading?' loading':'')} key={tab.id} data-spine-id={tab.id}
-        data-drop={drop?.id===tab.id?(drop.after?'after':'before'):undefined} style={{'--tab-color':fallbackTint(tab)} as CSSProperties}
+        data-drop={drop?.id===tab.id?(drop.after?'after':'before'):undefined}
+        onTransitionEnd={horizontal?e=>{
+          // The full pill can extend past the scrollport even if the sliver fit.
+          if(e.target!==e.currentTarget||e.propertyName!=='width')return
+          if(tab.id===selected||e.currentTarget.matches(':hover,:has(:focus-visible)'))
+            e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})
+        }:undefined}
         onContextMenu={e=>{e.preventDefault();void openMenu(tab,index,e.clientX,e.clientY)}}
         onDragOver={e=>{
           if(!drag.current||drag.current===tab.id)return
@@ -165,7 +180,7 @@ export default function TabSpine({horizontal=false,tabs,selected,splitIds,onSele
         <button className="spine-select" draggable={expanded} onDragStart={e=>{drag.current=tab.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-deepsearch-tab',tab.id)}} onDragEnd={endDrag}
           aria-current={tab.id===selected?'page':undefined} aria-busy={!!tab.loading} aria-label={'Switch to '+title}
           onAuxClick={e=>{if(e.button===1){e.preventDefault();onClose(tab.id)}}} onClick={()=>onSelect(tab.id)}>
-          <span className="spine-color" aria-hidden="true">{tab.favicon&&<img alt="" draggable={false} src={tab.favicon} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}} key={tab.favicon}/>}</span>
+          <TabGlass tab={tab} horizontal={horizontal} index={index}/>
           {expanded&&<><span className="spine-logo">{blank||internalRoute(tab.url)?<span className="lens-mark" aria-hidden="true"/>:<SiteIcon site={{title,url:tab.url,favicon:tab.favicon}} localOnly={false}/>}</span>
           <span className="spine-name">{title}</span></>}
         </button>

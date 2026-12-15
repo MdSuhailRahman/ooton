@@ -866,7 +866,7 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
           onTutor={()=>phone?setSheet('AI Tutor'):openTutorPicker()} onWorkspaces={()=>showOverlay('workspaces')} onNavigate={url=>navigate(url,id)} workspace={s.workspace} openTabs={openSites}
           wallpaperTheme={prefs.wallpaperTheme} showAds={prefs.showStartAds} showNews={prefs.showNews} googleSuggestions={prefs.googleSuggestions}
           onWallpaperSettings={()=>{if(phone){clearChrome();setSheet('Wallpapers');return}openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('ooton-wallpaper-settings')))}}
-          onNewsChange={value=>setPrefs(p=>({...p,showNews:value}))} onNewsSettings={()=>{openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('deepsearch-news-settings')))}} onOpenTab={createTab}/>}/>
+          onNewsChange={value=>{if(phone)thumb.expand();setPrefs(p=>({...p,showNews:value}))}} onNewsSettings={()=>{openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('deepsearch-news-settings')))}} onOpenTab={createTab}/>}/>
       {launchRun!==null && <LaunchReveal key={launchRun} preview={launchRun>0} finish={finishLaunch} backdrop={prefs.launchBackdrop} reaction={prefs.launchReaction}
         wallpaper={onHome ? undefined : personalWallpapers.photo || selectWallpaper(prefs.wallpaperTheme,wallpaper[prefs.wallpaperTheme]).offline.file}/>}
     </div>

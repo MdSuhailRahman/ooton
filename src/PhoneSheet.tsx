@@ -19,7 +19,7 @@ export function useThumbBar(phone:boolean,key:string,blocked:boolean,openTools:(
     const positions=new WeakMap<Element,number>()
     const scroll=(e:Event)=>{
       const el=e.target
-      if(!(el instanceof Element)||!el.closest('.np-pane'))return
+      if(!(el instanceof Element)||!el.closest('.np-pane')||el.closest('.discover-sheet'))return
       const last=positions.get(el)||0
       if(el.scrollTop>6&&Math.abs(last-el.scrollTop)<12)return
       positions.set(el,el.scrollTop)

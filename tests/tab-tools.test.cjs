@@ -91,6 +91,28 @@ test('collapsed header and top-right pin toggle render accessible states',()=>{
   assert.match(renderToStaticMarkup(h(pin,{pinned:true})),/Auto-hide Chrome/)
   assert.match(renderToStaticMarkup(h(pin,{pinned:false})),/Pin Chrome/)
 })
+test('horizontal glass keeps site tints, group controls and labelled tab actions',()=>{
+  const {renderToStaticMarkup}=require('react-dom/server'),{createElement:h}=require('react')
+  const spine=require('../src/TabSpine.tsx').default
+  const tabs=[1,2,3,4,5].map(tab)
+  tabs[0].group={...group,name:'Study',color:'Rose'}
+  tabs[4].tint='#4488cc'
+  tabs[4].playing=true
+  const render=horizontal=>renderToStaticMarkup(h(spine,{tabs,horizontal,selected:tabs[4].id,splitIds:[],peek:false}))
+  const colors=markup=>Array.from(markup.matchAll(/--tab-color:([^";]+)/g),m=>m[1])
+  const markup=render(true)
+  assert.deepEqual(colors(markup),['#ff749f','#9490ff','#43d6a2','#dde5f1','#4488cc'])
+  assert.match(markup,/aria-expanded="true" aria-label="Study, 1 tab"/)
+  assert.ok(markup.indexOf('Study, 1 tab')<markup.indexOf('Switch to Page 1'))
+  assert.ok(markup.indexOf('Close Page 5')<markup.indexOf('class="spine-new"'))
+  for(const label of ['spine-color','spine-logo','spine-name','spine-close'])assert.equal(markup.split('class="'+label+'"').length-1,5)
+  assert.equal(markup.split('aria-current="page"').length-1,1)
+  assert.match(markup,/aria-label="Mute tab"/)
+  const vertical=render(false)
+  assert.match(colors(vertical)[0],/^hsl/)
+  assert.equal(colors(vertical)[4],'#4488cc')
+  assert.doesNotMatch(vertical,/class="spine-name"/)
+})
 test('physical Option keys and Command or Control shortcuts dispatch once',()=>{
   for(const mac of [true,false]){
     const guest=new EventEmitter(),sent=[]

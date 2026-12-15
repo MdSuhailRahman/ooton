@@ -14,6 +14,7 @@ import type {TemperatureUnit, WeatherReading} from './useForecast'
 import {selectWallpaper, useWallpaper, type WallpaperTheme} from './wallpapers'
 import './start-stage.css'
 import PhoneDoodles from './PhoneDoodles'
+import PhoneDiscover from './PhoneDiscover'
 import {AddWallpaper, nextPersonalWallpaper, usePersonalWallpapers} from './PersonalWallpapers'
 
 const Discover = lazy(() => import('./Discover'))
@@ -225,19 +226,23 @@ export default function Home({phone,doodles,forecast,unit,workspace,wallpaperThe
   const candidates = editor?.collection === 'favorites' ? [...openTabs,...pins] : openTabs
 
   useEffect(() => { if (!showNews) setDrawerOpened(false) }, [showNews])
+  function restoreFocusAfterDiscover() {
+    if (!restoreDiscoverFocus.current) return
+    restoreDiscoverFocus.current=false
+    const trigger=discoverTrigger.current
+    const destination=trigger?.isConnected ? trigger : discoverCue.current
+    destination?.focus({preventScroll:true})
+  }
   useLayoutEffect(() => {
+    if (phone) return
     if (expanded) drawer.current?.focus({preventScroll:true})
-    else if (restoreDiscoverFocus.current) {
-      restoreDiscoverFocus.current=false
-      const trigger=discoverTrigger.current
-      const destination=trigger?.isConnected ? trigger : discoverCue.current
-      destination?.focus({preventScroll:true})
-    }
-  }, [expanded])
+    else restoreFocusAfterDiscover()
+  }, [expanded,phone])
 
   function changeDrawer(open:boolean, restoreFocus=false) {
     if(open){
-      discoverTrigger.current=document.activeElement instanceof HTMLElement ? document.activeElement : discoverCue.current
+      const active=document.activeElement
+      discoverTrigger.current=active instanceof HTMLElement && active.closest('.start-page') ? active : discoverCue.current
       setFeedReady(true)
       if(drawer.current) drawer.current.scrollTop=0
     } else restoreDiscoverFocus.current=restoreFocus
@@ -257,9 +262,15 @@ export default function Home({phone,doodles,forecast,unit,workspace,wallpaperThe
     })
   }
 
+  const dismissDiscover = () => changeDrawer(false,true)
+  const feed = feedReady && <Suspense fallback={phone?<p role="status">Loading Discover…</p>:null}>
+    <Discover enabled={expanded} pins={pins} favorites={data.favorites} onOpen={onNavigate}
+      onOpenTab={onOpenTab} onHide={dismissDiscover} onSettings={onNewsSettings}/>
+  </Suspense>
+
   return <section className="start-page" aria-label={workspace+' new tab'} data-wallpaper={personal ? 'personal' : wallpaper.id} data-scene={scene?.url === activePhoto ? scene.tone : undefined}
     data-bright-sky={scene?.url === activePhoto ? scene.brightSky || undefined : undefined}
-    data-discover-open={expanded || undefined}
+    data-discover-open={!phone && expanded || undefined}
     onKeyDown={event=>{
       if(expanded && event.key==='Escape' && !event.currentTarget.querySelector(':popover-open,dialog[open]')){
         event.preventDefault();event.stopPropagation();changeDrawer(false,true)
@@ -308,13 +319,14 @@ export default function Home({phone,doodles,forecast,unit,workspace,wallpaperThe
           </div>
         </div>
       </div>
-      <div className="discover-space" inert={!expanded} aria-hidden={!expanded}>
+      {!phone && <div className="discover-space" inert={!expanded} aria-hidden={!expanded}>
         <div id={drawerId} ref={drawer} tabIndex={-1} className="discover-slot">
-        {feedReady && <Suspense fallback={null}><Discover enabled={expanded} pins={pins} favorites={data.favorites} onOpen={onNavigate}
-          onOpenTab={onOpenTab} onHide={() => changeDrawer(false,true)} onSettings={onNewsSettings}/></Suspense>}
+          {feed}
         </div>
-      </div>
+      </div>}
     </div>
+    {phone && <PhoneDiscover id={drawerId} open={expanded} dismiss={dismissDiscover}
+      afterClose={restoreFocusAfterDiscover}>{feed}</PhoneDiscover>}
     {menu && <ShortcutMenu target={menu} close={()=>setMenu(undefined)} split={()=>{onSplit(menu.original.url);setMenu(undefined)}}
       edit={()=>{setEditor(menu);returnFocus.current=menu.anchor;setMenu(undefined)}}
       remove={()=>{saveSite(menu.collection,workspace,null,menu.placement?undefined:menu.original,menu.placement);setMenu(undefined);search.current?.focus()}}/>}

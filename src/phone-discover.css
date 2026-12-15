@@ -1,0 +1,94 @@
+/* showModal puts this viewport sheet above the dock and outside pane clipping.
+   Its background reaches the phone edge, with the final story above the inset. */
+.discover-sheet {
+  position:fixed;
+  inset:auto 0 0;
+  z-index:30;
+  margin:0;
+  padding:0;
+  width:100%;
+  max-width:none;
+  height:min(82dvh, calc(100dvh - var(--phone-top, 0px) - 12px));
+  max-height:none;
+  box-sizing:border-box;
+  border:0;
+  border-top:1px solid #ffffff55;
+  border-radius:28px 28px 0 0;
+  background:rgba(var(--paper-rgb),.96);
+  color:var(--text);
+  -webkit-backdrop-filter:blur(26px) saturate(145%);
+  backdrop-filter:blur(26px) saturate(145%);
+  box-shadow:0 -8px 35px #0a16232b;
+  overflow:hidden;
+  overscroll-behavior:contain;
+  transform:translateY(calc(100% + 40px));
+  transition:transform 240ms cubic-bezier(.4,0,.8,.3);
+}
+.discover-sheet[open] {display:flex;flex-direction:column}
+.discover-sheet::backdrop {background:#05152b00;transition:background-color 230ms ease}
+.discover-sheet[data-raised]::backdrop {background:#05152b47}
+.discover-sheet[data-raised] {
+  transform:translateY(var(--pull, 0px));
+  transition:transform 290ms cubic-bezier(.2,.8,.25,1);
+}
+.discover-sheet[data-dragging] {transition:none}
+.discover-grip {
+  flex:none;
+  display:grid;
+  place-items:center;
+  height:30px;
+  touch-action:none;
+  cursor:grab;
+  user-select:none;
+}
+.discover-grip:active {cursor:grabbing}
+.discover-grip::after {
+  content:"";
+  width:44px;
+  height:5px;
+  border-radius:5px;
+  background:currentColor;
+  opacity:.38;
+}
+.discover-scroll {
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-width:thin;
+  outline:none;
+  padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.discover-scroll>p {text-align:center;padding:12px}
+.discover-sheet .discover-head {
+  position:sticky;
+  padding-block:0 10px;
+  background:var(--paper);
+  gap:8px;
+}
+.discover-sheet .discover-head h2 {font-size:22px}
+.discover-sheet .discover-head .topic-strip {
+  order:3;
+  width:100%;
+  flex-wrap:nowrap;
+  gap:4px;
+  overscroll-behavior-x:contain;
+}
+.discover-sheet .topic-strip button {min-height:36px;border-radius:18px;padding-inline:12px;font-size:13px}
+.start-page .discover-sheet .cut-all {
+  height:44px;
+  padding-inline:14px;
+  border-radius:22px;
+  font-size:13px;
+  font-weight:550;
+  color:var(--text);
+}
+.discover-sheet .cut-all svg {width:17px;height:17px}
+.discover-sheet .news-undo {bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce) {
+  .discover-sheet,.discover-sheet[data-raised],.discover-sheet::backdrop {transition:none}
+}
+@media(prefers-reduced-transparency:reduce) {
+  .discover-sheet {background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+}

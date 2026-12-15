@@ -48,3 +48,42 @@ test('the same glass capsule holds collapsed beads, expands and supports keyboar
   await add.press('Escape');
   await waitWidth(36);
 });
+
+test('horizontal slivers expand individually and reveal controls without switching tabs', async t => {
+  const site = await origin();
+  t.after(() => site.close());
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_EXECUTABLE || undefined});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:1152,height:800},serviceWorkers:'block'});
+  await page.route('**/*', route => new URL(route.request().url()).origin === site.url ? route.continue() : route.abort());
+  await page.addInitScript(()=>{
+    const tabs = Array.from({length:7},(_,i)=>({
+      id:'demo-'+i,workspace:'Work',url:i===0?'https://github.com/':'',title:i===0?'GitHub':'New Tab',
+      group:i===0?{id:'study',name:'Study',color:'Rose',collapsed:false}:undefined,
+    }));
+    localStorage.setItem('untitled.session.v1',JSON.stringify({workspace:'Work',tabs,selected:{Work:tabs.at(-1).id},splits:{}}));
+  });
+  await page.goto(site.url);
+  const dock = page.getByRole('navigation',{name:'Open tabs'});
+  const rows = dock.locator('.spine-row');
+  const current = dock.locator('.current .spine-select');
+  const close = dock.getByRole('button',{name:'Close GitHub'});
+  await rows.first().waitFor();
+  const sliver = rows.first().locator('.spine-color');
+  const size = await sliver.boundingBox();
+  assert.deepEqual([size.width,size.height],[28,6]);
+  assert.equal(await close.isVisible(),false);
+  await dock.getByRole('button',{name:'Switch to GitHub'}).hover();
+  await close.waitFor();
+  assert.equal(await current.getAttribute('aria-label'),'Switch to New Tab');
+  assert.equal(await dock.locator('.spine-name:visible').count(),2);
+  assert.equal(await rows.first().locator('.spine-logo').isVisible(),true);
+  await page.mouse.move(500,350);
+  await close.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('.spine-row .spine-color').getBoundingClientRect().width===28);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await rows.first().hover();
+  await close.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.spine-row').length===6);
+  assert.equal(await current.getAttribute('aria-label'),'Switch to New Tab');
+});

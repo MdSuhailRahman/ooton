@@ -2,11 +2,17 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Setup.exe)** · **[Mac with Apple silicon · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Mac.dmg)** · **[Android · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.8)
+**[Windows x64 · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Setup.exe)** · **[Mac with Apple silicon · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Mac.dmg)** · **[Android · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.9)
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
-## What changed in 1.2.8
+## What changed in 1.2.9
+
+Inactive tabs now appear as colored glass slivers in the top bar. Hover over one or move to it with the arrow keys to see its icon, title and close button. The active tab stays open while you look. Click a group name such as **Study** to fold or unfold its tabs.
+
+On phones, **Discover** slides over both rows of the dock. Swipe down from the handle or tap the close button to bring the dock back. You can scroll through stories without closing the sheet.
+
+## Phone controls
 
 On screens under 768 pixels wide, the floating dock now has two rows. Type a search or URL in the upper pill, or tap its sparkle to open AI Tutor. Back, Forward, New Tab and the tab count share the lower row. Tap **+** to open a tab and keep the controls visible. Tap the address field when you want to type.
 
@@ -24,7 +30,9 @@ The **AI Tutor** spark button opens a local English reading tool. Paste a short 
 
 ## Explore the CSS
 
-In OOton 1.2.8, [the React component](src/PersonalWallpapers.tsx) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
+The [tab component](src/TabSpine.tsx) uses the same [glass bevel](src/glass-material.css) for both layouts. In the [horizontal stylesheet](src/horizontal.css), each 28 × 6 pixel sliver sits inside a 36 × 34 pixel button. The extra space makes it easier to point at the tab.
+
+In OOton 1.2.9, [the React component](src/PersonalWallpapers.tsx) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
 
 ```css
 .wallpaper-grid {
@@ -72,7 +80,7 @@ Right-click a tab and choose **Add to New Group**. Give it a name and choose Blu
 
 Reopen restores the last 15 closed tabs per profile, one at a time. Page position depends on the site loading the same content again.
 
-## Run the 1.2.8 source code
+## Run the 1.2.9 source code
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -89,7 +97,7 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install the 1.2.8 preview
+## Install the 1.2.9 preview
 
 The Windows installer is unsigned and has not been tested on a Windows PC. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
 

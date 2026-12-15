@@ -11,7 +11,13 @@ const button=name=>all('dialog[open] button').find(b=>b.textContent.trim()===nam
 const check=(name,ok)=>{log((ok?'PASS ':'FAIL ')+name);if(!ok)throw Error(name)}
 const wait=async(fn,timeout=6000)=>{const end=Date.now()+timeout;while(!fn()){if(Date.now()>end)throw Error('Timeout '+fn);await delay(60)}}
 const click=async q=>{(typeof q==='string'?el(q):q).click();await delay(120)}
-const resize=async(w,h)=>{frame.width=w;frame.height=h;await delay(320)}
+const resize=async(w,h)=>{
+ frame.width=w;frame.height=h
+ await wait(()=>frame.contentWindow.innerWidth===w&&frame.contentWindow.innerHeight===h&&!!el('.phone-tutor')===(w<768))
+ await delay(320)
+ // The dock can still be animating when the test tab is throttled.
+ await Promise.allSettled(el('.titlebar').getAnimations().map(a=>a.finished))
+}
 const key=async(key,code,mods={})=>{frame.contentDocument.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true,...mods}));await delay(270)}
 const fill=(q,s)=>{
  const input=el(q),setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input),'value').set
@@ -52,6 +58,70 @@ async function checkPhoneHome(w){
  check('Forecast fits above dock at '+w,forecast.left>=-1&&forecast.right<=w+1&&forecast.bottom<=dock.top+1&&forecast.height>0)
  await click(pills[0])
 }
+function finger(target,type,x,y){
+ const ev=new Event(type,{bubbles:true,cancelable:true})
+ ev.changedTouches=[{clientX:x,clientY:y}]
+ ev.touches=type==='touchend'?[]:ev.changedTouches
+ target.dispatchEvent(ev)
+}
+async function checkDiscover(w,scope=''){
+ const doc=frame.contentDocument,trigger=el(scope+'.news-toggle')
+ const label=w+(scope?' in Split View':'')
+ const original=box(scope+'.start-signature'),dock=box('.titlebar')
+ const overDock=()=>{
+  const button=el('.phone-controls [aria-haspopup]'),rect=button.getBoundingClientRect()
+  return doc.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)
+ }
+ async function open(){
+  trigger.focus({preventScroll:true})
+  await click(trigger)
+  await wait(()=>el('.discover-sheet[open] .cut-all'))
+  const sheet=el('.discover-sheet[open]')
+  await Promise.allSettled(sheet.getAnimations().map(a=>a.finished))
+  await wait(()=>sheet.getBoundingClientRect().bottom<=doc.documentElement.clientHeight+1)
+ }
+ async function closed(){
+  await wait(()=>!el('.discover-sheet[open]'))
+  await delay(50)
+  return box('.titlebar').height===dock.height&&el('.phone-controls [aria-haspopup]').contains(overDock())
+ }
+ await open()
+ const sheet=el('.discover-sheet[open]'),scroll=sheet.querySelector('.discover-scroll')
+ const bounds=sheet.getBoundingClientRect()
+ check('Sheet covers both dock rows at '+label,sheet.matches(':modal')&&sheet.contains(overDock())&&
+  bounds.top<=dock.top&&bounds.bottom>=doc.documentElement.clientHeight-1&&
+  bounds.left<=dock.left&&bounds.right>=dock.right&&box(scope+'.start-signature').top===original.top)
+ check('Visible handle at '+label,sheet.querySelector('.discover-grip').offsetHeight>=28)
+ check('Collapse touch area at '+label,sheet.querySelector('.cut-all').offsetHeight>=44)
+ check('No horizontal overflow at '+label,scroll.scrollWidth<=scroll.clientWidth+1)
+ if(w===390&&!scope){
+  const top=box('.discover-head').top
+  await wait(()=>scroll.scrollHeight>scroll.clientHeight+40)
+  scroll.scrollTop=80
+  await delay(90)
+  finger(scroll,'touchstart',130,210);finger(scroll,'touchend',130,325)
+  await delay(310)
+  check('Scrolling stories keeps Discover open with pinned controls',sheet.open&&scroll.scrollTop>0&&
+   Math.abs(box('.discover-head').top-top)<1&&!el('.browser-shell').hasAttribute('data-slim'))
+  scroll.scrollTop=0
+  finger(scroll,'touchstart',130,211);finger(scroll,'touchmove',130,236);finger(scroll,'touchend',130,236)
+  await delay(340)
+  check('Short pulls settle back',sheet.open&&Math.abs(sheet.getBoundingClientRect().top-bounds.top)<1)
+  finger(scroll,'touchstart',130,211);finger(scroll,'touchmove',130,314)
+  check('Sheet tracks the finger',sheet.getBoundingClientRect().top>=bounds.top+100)
+  finger(scroll,'touchend',130,314)
+  check('Swipe down restores both controls and focus',await closed()&&doc.activeElement===trigger)
+  await open()
+  sheet.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))
+  check('Escape restores the dock',await closed())
+  await open()
+  frame.contentWindow.dispatchEvent(new Event('ooton-back'))
+  check('Phone back dismisses Discover first',await closed())
+  await open()
+ }
+ await click(sheet.querySelector('.cut-all'))
+ check('Collapse restores dock at '+label,await closed()&&trigger.getAttribute('aria-expanded')==='false')
+}
 try{
  await wait(()=>el('.browser-shell'));await delay(400)
  if(location.search==='?phone'){await resize(390,844)}
@@ -64,10 +134,30 @@ try{
  await click('.spine-row.current .spine-close')
  await key('T','KeyT',{ctrlKey:true,shiftKey:true})
  check('Reopen closed tab',all('.spine-row').length===count+1)
+ const inactive='.spine-row:not(.current)',active='.spine-row.current'
+ const style=q=>frame.contentWindow.getComputedStyle(el(q))
+ const details=['.spine-logo','.spine-name','.spine-close']
+ const revealed=q=>details.every(part=>style(q+' '+part).visibility==='visible')
+ const settleTabs=async()=>{await delay(40);await Promise.allSettled(el('.tab-spine').getAnimations({subtree:true}).filter(a=>a.transitionProperty).map(a=>a.finished))}
+ await settleTabs()
+ const sliver=box(inactive+' .spine-color')
+ check('Inactive horizontal sliver is 28 by 6',sliver.width===28&&sliver.height===6)
+ check('Sliver retains a full hit target',box(inactive+' .spine-select').height>=32&&box(inactive+' .spine-select').width>=34)
+ check('Only the active pill reveals its details',revealed(active)&&box(active).width>=150&&details.every(part=>style(inactive+' '+part).visibility==='hidden'))
+ check('New tab follows the active pill',box('.spine-new').left>=box(active).right)
+ const bevel=style(inactive+' .spine-color').boxShadow
+ check('Sliver has a glass bevel',bevel.includes('inset'))
+ el(inactive+' .spine-select').focus()
+ await settleTabs()
+ check('Keyboard focus expands a sliver without selecting it',revealed(inactive)&&revealed(active)&&box(inactive).width===box(active).width)
+ el(inactive+' .spine-select').blur()
+ await settleTabs()
+ check('Leaving a sliver hides the close target',style(inactive+' .spine-close').pointerEvents==='none'&&box(inactive+' .spine-color').height===6)
  await key('†','KeyT',{altKey:true})
  check('Option T',el('.browser-shell').dataset.tabs==='vertical')
  await delay(300)
  check('Right spine',Math.abs(box('.tab-spine').right-1268)<2)
+ check('Both orientations share the bevel',style(inactive+' .spine-color').boxShadow===bevel&&box(inactive+' .spine-color').height===28)
  await click('[aria-label="Browser menu"]')
  await click('.tab-layout button')
  await delay(180)
@@ -79,9 +169,14 @@ try{
   const weather=box('.forecast-pill')
   check('Weather fits '+w,weather.x>=0&&weather.right<=w+1&&weather.height===34)
   check('Responsive at '+w,(box('.phone-controls').width>0)===(w<768)&&box('.titlebar').right<=w&&box('.address-form').width>40)
-  if(w<768)await checkPhoneHome(w)
+  if(w<768){await checkPhoneHome(w);await checkDiscover(w)}
   else check('Desktop weather and wallpaper at '+w,!el('.forecast-dot,.phone-doodles'))
  }
+ await resize(768,800)
+ await click('.news-toggle')
+ await wait(()=>el('.discover-slot .cut-all'))
+ check('Desktop Discover remains inline',!!el('.start-page[data-discover-open] .discover-slot')&&!el('.discover-sheet'))
+ await click('.discover-slot .cut-all')
  await resize(390,490)
  el('.address-form input').focus()
  await delay(300)
@@ -108,6 +203,7 @@ try{
  await click(button('Top/Bottom Split View'))
  check('Top/bottom split',box('.np-primary').bottom<box('.np-secondary').top&&box('.np-primary').width===390)
  check('Only one visible split clock',all('.forecast-pill').filter(b=>b.getBoundingClientRect().width>0).length===1)
+ await checkDiscover(390,'.np-primary ')
  await click('.thumb-grip')
  await click(button('Exit Split View'))
  await click('.thumb-grip')
@@ -172,6 +268,9 @@ try{
  check('Offline shell and Tutor cached',!!(await caches.match('/index.html'))&&!!(await caches.match('/tutor/model.onnx')))
 
  await resize(1024,700)
+ check('Study group glass matches its slivers',el('.group-header').title==='Study'&&style('.group-header').boxShadow===bevel)
+ await click('.group-rows .spine-select')
+ await settleTabs()
  await click('.group-header')
  await delay(300)
  check('Folded group',box('.group-fold').width<2)
