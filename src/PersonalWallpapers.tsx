@@ -108,7 +108,10 @@ export function AddWallpaper({compact=false}:{compact?:boolean}) {
 }
 function clearError() { error = ''; publish() }
 
-export function WallpaperSettings({theme,onTheme}:{theme:WallpaperTheme;onTheme(theme:WallpaperTheme):void}) {
+export function WallpaperSettings({theme,onTheme,doodles,onDoodles}:{
+  theme:WallpaperTheme;onTheme(theme:WallpaperTheme):void
+  doodles:boolean;onDoodles(enabled:boolean):void
+}) {
   const {collection,busy,error,loading} = usePersonalWallpapers()
   const [removing,setRemoving] = useState<string>()
   const pending = collection.items.find(item=>item.id===removing)
@@ -119,6 +122,10 @@ export function WallpaperSettings({theme,onTheme}:{theme:WallpaperTheme;onTheme(
           onClick={async()=>{if(await restoreBuiltInWallpaper()) onTheme(item)}}>{item}</button>)}
       </div>
     </div>
+    <button type="button" className="doodle-switch" role="switch" aria-label="Doodles"
+      aria-checked={doodles} onClick={()=>onDoodles(!doodles)}>
+      <Icon name="spark" size={18}/><span>Doodles</span><small>{doodles?'On':'Off'}</small><i aria-hidden="true"/>
+    </button>
     {api && <section className="personal-wallpapers" aria-label="My wallpapers">
       <div className="pref-pair"><div><strong>My photos</strong>
         <small>JPEG, PNG or WebP · 25 MB each · {collection.items.length} of 12 saved in this profile</small>

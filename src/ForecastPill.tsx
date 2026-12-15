@@ -6,6 +6,7 @@ import WeatherLocation from './WeatherStatus'
 import './forecast.css'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, {hour:'numeric', minute:'2-digit'})
+const compactClock = new Intl.DateTimeFormat(undefined, {hour:'2-digit', minute:'2-digit', hourCycle:'h23'})
 const weekday = new Intl.DateTimeFormat(undefined, {weekday:'short', timeZone:'UTC'})
 const updatedFormat = new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})
 function glyph(code?:number, day=true):Glyph {
@@ -40,14 +41,14 @@ function useMinuteClock() {
   return time
 }
 
-export default function ForecastPill({reading, unit, onOpen}:{reading:WeatherReading; unit:TemperatureUnit; onOpen(url:string):void}) {
+export default function ForecastPill({reading, unit, onOpen, compact=false}:{compact?:boolean; reading:WeatherReading; unit:TemperatureUnit; onOpen(url:string):void}) {
   const [mode, setMode] = useState<'closed'|'hover'|'pinned'>('closed')
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null)
   const id = useId(), time = useMinuteClock(), open = mode !== 'closed'
   const {city, forecast, current, unavailable, saved} = reading
   const today = open && forecast && calendarDate(time, forecast.timezone)
   const todayRow = forecast?.days.find(row => row.date === today)
-  const clock = clockFormat.format(time)
+  const clock = (compact ? compactClock : clockFormat).format(time)
   const degrees = current ? temperature(current.temperature, unit) + unit : '—'
   const condition = current && weatherLabel(current)
   const currentIsToday = open && forecast && current && calendarDate(current.time, forecast.timezone) === today
@@ -82,7 +83,8 @@ export default function ForecastPill({reading, unit, onOpen}:{reading:WeatherRea
       aria-label={['5-day forecast for ' + city.name, clock, condition, degrees].filter(Boolean).join(', ')}
       onClick={() => setMode(previous => previous === 'pinned' ? 'closed' : 'pinned')}
       onKeyDown={e => {if (e.key === 'ArrowDown') {e.preventDefault(); setMode('pinned')}}}>
-      <time dateTime={new Date(time).toISOString()}>{clock}</time><span className="forecast-city">{city.name}</span>
+      <time dateTime={new Date(time).toISOString()}>{clock}</time>
+      {compact?<span className="forecast-dot" aria-hidden="true">·</span>:<span className="forecast-city">{city.name}</span>}
       <Icon name={glyph(current?.code,current?.day)} size={15}/><span>{degrees}</span>
     </button>
     <div id={id} role="dialog" aria-label={'5-day forecast for ' + city.name} aria-hidden={!open} inert={!open}

@@ -18,6 +18,40 @@ const fill=(q,s)=>{
  setter.call(input,s);input.dispatchEvent(new Event('input',{bubbles:true}))
 }
 const box=q=>el(q).getBoundingClientRect()
+async function checkPhoneHome(w){
+ const form=el('.titlebar .address-form'),doc=form.ownerDocument
+ const style=node=>doc.defaultView.getComputedStyle(node)
+ const bounds=node=>node.getBoundingClientRect()
+ const hit=node=>{
+  const r=bounds(node)
+  return node.contains(doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+ }
+ const dock=box('.titlebar'),field=bounds(form),tutor=form.querySelector('.phone-tutor')
+ check('Full width URL row at '+w,field.width>=dock.width-36&&field.height>=44&&field.left>=0&&field.right<=w)
+ check('Tutor inside URL row at '+w,tutor&&bounds(tutor).width>=44&&bounds(tutor).height>=44&&
+  bounds(tutor).right<=field.right+1&&bounds(tutor).left>=field.left+field.width/2&&hit(tutor))
+ const buttons=all('.titlebar .navigation button, .titlebar .phone-controls > button').filter(b=>bounds(b).width>0)
+ const actions=buttons.map(bounds)
+ check('Four lower actions at '+w,actions.length===4&&buttons.every(b=>!b.classList.contains('reload')))
+ check('Lower controls fit with 44px targets at '+w,actions.every((r,i)=>
+  r.width>=44&&r.height>=44&&r.top>=field.bottom-1&&r.left>=dock.left&&r.right<=dock.right+1&&
+  r.bottom<=dock.bottom+1&&Math.abs(r.top-actions[0].top)<2&&(i===0||r.left>=actions[i-1].right-1)))
+ const centers=actions.map(r=>(r.left+r.right)/2),gaps=centers.slice(1).map((x,i)=>x-centers[i])
+ check('Even spacing at '+w,Math.max(...gaps)-Math.min(...gaps)<4)
+ check('New Tab and tab counter reachable at '+w,buttons.slice(2).every(hit))
+ const pills=all('.forecast-pill').filter(b=>bounds(b).width>0)
+ check('Single compact clock above logo at '+w,pills.length===1&&!!el('.forecast-dot')&&
+  bounds(pills[0]).bottom<=box('.start-signature').top+1&&Math.abs((bounds(pills[0]).left+bounds(pills[0]).right)/2-w/2)<=3)
+ const art=el('.phone-doodles')
+ check('Non-interactive phone art at '+w,art&&style(art).pointerEvents==='none'&&Number(style(art).opacity)===.18&&
+  style(art.querySelector('path')).strokeWidth==='1.25px'&&art.querySelectorAll('svg').length===4&&art.getAttribute('aria-hidden')==='true')
+ await click(pills[0])
+ await wait(()=>el('.forecast-overlay[data-open=true]'))
+ await delay(200)
+ const forecast=box('.forecast-overlay')
+ check('Forecast fits above dock at '+w,forecast.left>=-1&&forecast.right<=w+1&&forecast.bottom<=dock.top+1&&forecast.height>0)
+ await click(pills[0])
+}
 try{
  await wait(()=>el('.browser-shell'));await delay(400)
  if(location.search==='?phone'){await resize(390,844)}
@@ -45,8 +79,17 @@ try{
   const weather=box('.forecast-pill')
   check('Weather fits '+w,weather.x>=0&&weather.right<=w+1&&weather.height===34)
   check('Responsive at '+w,(box('.phone-controls').width>0)===(w<768)&&box('.titlebar').right<=w&&box('.address-form').width>40)
+  if(w<768)await checkPhoneHome(w)
+  else check('Desktop weather and wallpaper at '+w,!el('.forecast-dot,.phone-doodles'))
  }
+ await resize(390,490)
+ el('.address-form input').focus()
+ await delay(300)
+ check('Keyboard layout keeps URL and Tutor',box('.phone-controls').width===0&&box('.phone-tutor').height>=44&&box('.titlebar').bottom<=490)
+ el('.address-form input').blur()
+ await resize(390,844)
  await click('.phone-controls [aria-label="New tab"]')
+ check('New tab leaves the counter within reach',box('.phone-controls [aria-haspopup]').height>=44)
  await click('.phone-controls [aria-haspopup]')
  check('Two-column grid',box('.phone-card').width<190&&box('.phone-card').width>130)
  await click('.phone-tag')
@@ -64,14 +107,21 @@ try{
  await click(button('Tools'))
  await click(button('Top/Bottom Split View'))
  check('Top/bottom split',box('.np-primary').bottom<box('.np-secondary').top&&box('.np-primary').width===390)
+ check('Only one visible split clock',all('.forecast-pill').filter(b=>b.getBoundingClientRect().width>0).length===1)
  await click('.thumb-grip')
  await click(button('Exit Split View'))
  await click('.thumb-grip')
  await click(button('Custom Wallpapers'))
  check('Wallpaper picker',!!el('.personal-wallpapers input[type=file]')&&el('.phone-sheet').scrollWidth<=390)
+ const toggle='.phone-sheet .doodle-switch'
+ check('Doodles enabled by default',el(toggle)?.getAttribute('aria-checked')==='true')
+ await click(toggle)
+ check('Doodles Off hides art',!el('.phone-doodles')&&el(toggle)?.getAttribute('aria-checked')==='false')
  await click(button('Done'))
  frame.contentWindow.dispatchEvent(new CustomEvent('ooton-scroll',{detail:true}))
  await wait(()=>el('.thumb-expand'))
+ await delay(260)
+ check('Collapsed dock',box('.titlebar').height<=46&&box('.phone-controls').width===0&&box('.address-form').width===0)
  await click('.thumb-expand')
  check('Tap to expand',!el('.thumb-expand'))
  await click('.phone-tutor')
@@ -89,11 +139,18 @@ try{
  await click(button('Create and switch'))
  await wait(()=>el('.phone-controls')&&!el('dialog[open]'))
  await click('.thumb-grip')
+ check('New profile has its own doodles',!!el('.phone-doodles'))
  check('Profile switching',el('.phone-editor small').textContent==='Research'&&all('.spine-row').length===1)
  await click(el('.phone-editor button'))
  await click(button('Personal'))
  await wait(()=>el('.phone-controls')&&!el('dialog[open]'))
  check('Original tabs restored',all('.spine-row').length===n)
+ check('Original profile remembers Doodles Off',!el('.phone-doodles'))
+ await click('.thumb-grip')
+ await click(button('Custom Wallpapers'))
+ await click(toggle)
+ check('Doodles On restores art',!!el('.phone-doodles')&&el(toggle)?.getAttribute('aria-checked')==='true')
+ await click(button('Done'))
  for(const route of ['History','Settings','Downloads','Passwords']){
   await click('.phone-controls [aria-haspopup]')
   await click(button(route))

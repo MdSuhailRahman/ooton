@@ -2,11 +2,19 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Setup.exe)** · **[Mac with Apple silicon · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Mac.dmg)** · **[Android · 1.2.7](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.7/OOton-1.2.7-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.7)
+**[Windows x64 · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Setup.exe)** · **[Mac with Apple silicon · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Mac.dmg)** · **[Android · 1.2.8](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.8/OOton-1.2.8-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.8)
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
-## What changed in 1.2.7
+## What changed in 1.2.8
+
+On screens under 768 pixels wide, the floating dock now has two rows. Type a search or URL in the upper pill, or tap its sparkle to open AI Tutor. Back, Forward, New Tab and the tab count share the lower row. Tap **+** to open a tab and keep the controls visible. Tap the address field when you want to type.
+
+A single glass pill above the OOton logo shows the time and local weather. Tap it for the five-day forecast. Two New Tab pages in Split View share one clock. **Settings → New Tab & Discover** includes the weather and temperature preferences.
+
+To hide or restore the hand-drawn stars, paper plane, mountains and waves, swipe up on the dock and choose **Custom Wallpapers → Doodles**. OOton remembers your choice for each profile.
+
+## Tabs and tools
 
 **Desktop** opens with a floating row of tabs below the address bar. Choose your profile at the top right, then **Tabs → Vertical** to restore the right spine. Press **Option T** on Mac or **Alt T** on Windows to switch back. OOton remembers the layout in each profile.
 
@@ -16,7 +24,7 @@ The **AI Tutor** spark button opens a local English reading tool. Paste a short 
 
 ## Explore the CSS
 
-In OOton 1.2.7, [the React component](src/PersonalWallpapers.tsx) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
+In OOton 1.2.8, [the React component](src/PersonalWallpapers.tsx) creates a card for each photo in Settings. The [wallpaper stylesheet](src/personal-wallpapers.css#L4-L14) arranges the cards in a grid. You can read both files on GitHub without installing OOton.
 
 ```css
 .wallpaper-grid {
@@ -33,7 +41,7 @@ The previews use `aspect-ratio: 16/10` and `object-fit: cover` so portrait and l
 
 [Explore all interface files](src/) · [See how the app puts the controls together](src/App.tsx) · [Read the desktop code](electron/)
 
-See the [horizontal tab styles](src/horizontal.css) and the [mobile sheet and split styles](src/thumb.css). The phone layout takes over below 768 CSS pixels.
+The [mobile dock stylesheet](src/mobile.css) uses two grid columns. The address field spans both, and each half of the lower row holds two buttons. The [SVG drawings](src/PhoneDoodles.tsx) use a [1.25 px stroke at 18% opacity](src/thumb.css). Each corner adapts to the light and dark areas of your wallpaper. The [desktop tab styles](src/horizontal.css) apply from 768 pixels up.
 
 ## Liquid Glass
 
@@ -64,7 +72,7 @@ Right-click a tab and choose **Add to New Group**. Give it a name and choose Blu
 
 Reopen restores the last 15 closed tabs per profile, one at a time. Page position depends on the site loading the same content again.
 
-## Run the 1.2.7 source code
+## Run the 1.2.8 source code
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -81,7 +89,7 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install the 1.2.7 preview
+## Install the 1.2.8 preview
 
 The Windows installer is unsigned and has not been tested on a Windows PC. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
 

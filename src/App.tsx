@@ -73,7 +73,7 @@ function restorePrefs():Prefs {
     if (Number.isFinite(saved.opacity)) p.opacity = clamp(saved.opacity,0,1)
     if (Number.isFinite(saved.depth)) p.depth = clamp(saved.depth,0,1)
     if (saved.temperatureUnit === 'F') p.temperatureUnit = 'F'
-    for (const k of ['fingerprint','privateNetwork','rejectCookies','eco','shield','doNotTrack','showStartAds','showNews','googleSuggestions','showForecast'] as const) if (typeof saved[k] === 'boolean') p[k] = saved[k]
+    for (const k of ['fingerprint','privateNetwork','rejectCookies','eco','shield','doNotTrack','showStartAds','showNews','googleSuggestions','showForecast','phoneDoodles'] as const) if (typeof saved[k] === 'boolean') p[k] = saved[k]
     return p
   } catch { return DEFAULT_PREFS }
 }
@@ -181,7 +181,10 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
   })), [websites])
   const thumb=useThumbBar(phone,targetId+'|'+target.url,editing||!!overlay||overview||!!sheet,()=>{clearChrome();setSheet('Tools')})
   const onHome = home(target.url)
-  const hasNewTab = currentGroup.some(tab => (tab.id === activeId || tab.id === splitId) && home(tab.url))
+  // A pair of mobile New Tab pages shares the topmost clock.
+  const forecastPane = currentGroup.some(tab=>tab.id===activeId&&home(tab.url)) ? activeId
+    : currentGroup.find(tab=>tab.id===splitId&&home(tab.url))?.id
+  const hasNewTab = !!forecastPane
   const weather = useForecast(!phone || (prefs.showForecast && hasNewTab))
   const route = internalRoute(target.url)
   const isLocal = onHome || !!route
@@ -745,7 +748,7 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
     '--glass-blur': prefs.blur+'px','--glass-opacity':prefs.opacity,
     '--site-tint':target.tint || (appearance==='daylight'?'#6b9987':'#6b9893'),
   } as CSSProperties
-  return <main className="browser-shell" data-slim={thumb.slim||undefined} data-tabs={horizontal?'horizontal':'vertical'} data-auto-rails={autoRails||undefined}
+  return <main className="browser-shell" data-slim={thumb.slim||undefined} data-phone-home={phone&&onHome&&!splitId||undefined} data-tabs={horizontal?'horizontal':'vertical'} data-auto-rails={autoRails||undefined}
     data-hide-top={covered.top||undefined}
     data-top-peek={rails.visible.top||overlay==='tutor'||overlay==='profiles'||overlay==='downloads'||overlay==='drawer'||undefined}
     data-hide-left={covered.left||undefined} data-hide-right={covered.right||undefined}
@@ -800,12 +803,19 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
         {!editing && <kbd className="keyhint">⌘ L</kbd>}
         {!editing && ((!!target.url && target.readableUrl===target.url && !target.previewId) || overlay==='reader') &&
           <button type="button" className="reader-toggle" title="Reader Mode (⌘ ⇧ R)" aria-label="Reader Mode" aria-pressed={overlay==='reader'} onClick={readerMode}><Icon name="reader" size={16}/></button>}
+        {phone&&<button type="button" className="phone-tutor" aria-label="AI Tutor" aria-haspopup="dialog"
+          onClick={()=>{clearChrome();setSheet('AI Tutor')}}><Icon name="spark" size={20}/></button>}
         {target.loading&&<span aria-hidden="true" className="load-beam"/>}
         {error&&<span role="alert" className="address-error">{error}</span>}
       </form>
       {phone&&thumb.slim&&<button className="thumb-expand" aria-label="Expand toolbar" onClick={thumb.expand}><Icon name="globe" size={15}/><span>{compactAddress(target.url)||'OOton'}</span></button>}
       {phone&&<button className="thumb-grip" aria-label="Browser utilities" onClick={()=>{clearChrome();setSheet('Tools')}}><i/></button>}
-      <div className="phone-controls"><button className="phone-tutor" aria-label="AI Tutor" onClick={()=>{clearChrome();setSheet('AI Tutor')}}><Icon name="spark" size={19}/></button><button aria-label="New tab" onClick={()=>createTab('',true)}><Icon name="plus" size={19}/></button><button aria-haspopup="dialog" aria-label={'Tab overview, '+currentGroup.length+' tabs'} onClick={()=>{clearChrome();setOverview(true)}}><span className="counter">{currentGroup.length}</span></button></div>
+      <div className="phone-controls">
+        <button aria-label="New tab" onClick={()=>createTab()}><Icon name="plus" size={23}/></button>
+        <button aria-haspopup="dialog" aria-label={'Tab overview, '+currentGroup.length+' tabs'} onClick={()=>{clearChrome();setOverview(true)}}>
+          <span className="counter">{currentGroup.length}</span>
+        </button>
+      </div>
       {covered.top&&<i aria-hidden="true" className="action-handle"/>}
       <div onPointerEnter={()=>rails.peek.hold('top')} onPointerLeave={()=>rails.peek.leave('top')} className="title-actions chrome-island" role="group" aria-label="Browser actions">
         <button className="tool ask-qwen" type="button" aria-label="Ask Qwen" title="Qwen Visual Tutor (⌘ ⇧ E)" aria-pressed={visualActive||overlay==='tutor'} onClick={toggleTutor}><Icon name="askQwen" size={16}/><span>Ask Qwen</span></button>
@@ -850,17 +860,19 @@ export default function App({initialProfile}:{initialProfile?:OotonProfile}) {
           if(preset){const workspace=s.tabs.find(t=>t.id===id)?.workspace??s.workspace;seedStartSites(workspace,focusPresets[preset]);setSession(prev=>seedWorkspaceTabs(prev,workspace,preset))}
           if(profile)setProfile({...profile,hasCompletedOnboarding:true});showLocation(id,{url:''})}}/>:<InternalPage profile={profile} profileSettings={profileSettings} key={id+kind+(pageRevision[id]??0)} route={kind} visible={id===activeId||id===splitId} prefs={prefs} onPrefs={setPrefs} sites={websites}
           source={managerSources.current.get(id)} onOpen={url=>navigate(url,id)} onFill={fillFromManager} onReplayLaunch={replayLaunch}/>}
-        renderHome={id=><Home onSplit={url=>openShortcutSplit(id,url)} forecast={prefs.showForecast ? weather : undefined} unit={prefs.temperatureUnit}
+        renderHome={id=><Home onSplit={url=>openShortcutSplit(id,url)} phone={phone} doodles={prefs.phoneDoodles}
+          forecast={prefs.showForecast&&(!phone||id===forecastPane) ? weather : undefined} unit={prefs.temperatureUnit}
           busy={(id===activeId||id===splitId)&&(downloading||visualBusy||qwenBusy)}
           onTutor={()=>phone?setSheet('AI Tutor'):openTutorPicker()} onWorkspaces={()=>showOverlay('workspaces')} onNavigate={url=>navigate(url,id)} workspace={s.workspace} openTabs={openSites}
           wallpaperTheme={prefs.wallpaperTheme} showAds={prefs.showStartAds} showNews={prefs.showNews} googleSuggestions={prefs.googleSuggestions}
-          onWallpaperSettings={()=>{openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('ooton-wallpaper-settings')))}}
+          onWallpaperSettings={()=>{if(phone){clearChrome();setSheet('Wallpapers');return}openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('ooton-wallpaper-settings')))}}
           onNewsChange={value=>setPrefs(p=>({...p,showNews:value}))} onNewsSettings={()=>{openInternal('settings');requestAnimationFrame(()=>window.dispatchEvent(new Event('deepsearch-news-settings')))}} onOpenTab={createTab}/>}/>
       {launchRun!==null && <LaunchReveal key={launchRun} preview={launchRun>0} finish={finishLaunch} backdrop={prefs.launchBackdrop} reaction={prefs.launchReaction}
         wallpaper={onHome ? undefined : personalWallpapers.photo || selectWallpaper(prefs.wallpaperTheme,wallpaper[prefs.wallpaperTheme]).offline.file}/>}
     </div>
     {phone&&sheet&&<PhoneSheet sheet={sheet} change={setSheet} close={()=>setSheet(null)} split={split} splitActive={!!splitId}
       active={targetId} web={isWebsite(target.url)} theme={prefs.wallpaperTheme} setTheme={wallpaperTheme=>setPrefs(p=>({...p,wallpaperTheme}))}
+      doodles={prefs.phoneDoodles} setDoodles={phoneDoodles=>setPrefs(p=>({...p,phoneDoodles}))}
       switchProfile={()=>saveSession(sessionRef.current)} />}
     {phone && overview && <MobileTabs canReopen={closedTabs.count()>0} reopen={reopenTab}
       utilities={()=>{clearChrome();setSheet('Tools')}} groupTab={(id,group)=>setSession(prev=>assignGroup(prev,id,group))}

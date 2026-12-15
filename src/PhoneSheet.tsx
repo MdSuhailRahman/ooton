@@ -8,7 +8,7 @@ import Icon from './Icons'
 
 export type Sheet='Tools'|'Profiles'|'Wallpapers'|'AI Tutor'
 type Props={sheet:Sheet;change(sheet:Sheet):void;close():void;split():void;splitActive:boolean;active:string;web:boolean;
-  theme:WallpaperTheme;setTheme(theme:WallpaperTheme):void;switchProfile():void}
+  doodles:boolean;setDoodles(enabled:boolean):void;theme:WallpaperTheme;setTheme(theme:WallpaperTheme):void;switchProfile():void}
 
 export function useThumbBar(phone:boolean,key:string,blocked:boolean,openTools:()=>void){
   const [slim,set]=useState(false)
@@ -88,6 +88,6 @@ export function PhoneSheet(p:Props){
       <button className="phone-primary" disabled={!name.trim()}>Create and switch</button>
       {error&&<p role="alert">{error}</p>}
       <p>Profiles separate OOton tabs, history and preferences. Websites opened in your device browser use that browser’s cookies.</p>
-    </form>:p.sheet==='Wallpapers'?<WallpaperSettings theme={p.theme} onTheme={p.setTheme}/>:<Tutor web={p.web} active={p.active}/>}
+    </form>:p.sheet==='Wallpapers'?<WallpaperSettings theme={p.theme} onTheme={p.setTheme} doodles={p.doodles} onDoodles={p.setDoodles}/>:<Tutor web={p.web} active={p.active}/>}
   </dialog>
 }

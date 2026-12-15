@@ -1,16 +1,58 @@
-.phone-controls{display:none}
+.phone-controls,.doodle-switch{display:none}
 @media(max-width:767.98px){
- .browser-shell{--bar-height:0px;--rail-width:0px;--edge-width:0px;--phone-bottom:calc(65px + env(safe-area-inset-bottom,0px));--phone-top:env(safe-area-inset-top,0px);border-radius:0;height:100%;height:100dvh}
+ .browser-shell{
+   --bar-height:0px;--rail-width:0px;--edge-width:0px;--dock-height:112px;
+   --dock-base:calc(8px + env(safe-area-inset-bottom,0px));
+   --phone-bottom:calc(var(--dock-base) + var(--dock-height) + 8px);
+   --phone-top:env(safe-area-inset-top,0px);
+   border-radius:0;height:100%;height:100dvh
+ }
  .browser-shell[data-native=true]{--phone-top:max(36px,env(safe-area-inset-top,0px))}
+ .browser-shell[data-slim]{--dock-height:44px}
+ .browser-shell:has(.titlebar .address-form input:focus){--dock-height:66px}
  .browser-shell .web-stage{inset:var(--phone-top) 0 var(--phone-bottom);border:0;border-radius:0;box-shadow:none}
- .browser-shell .titlebar{position:absolute;top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));width:auto;height:52px;display:flex;gap:1px;padding:3px 4px;align-items:center;border:.5px solid var(--line);border-radius:9999px;box-shadow:0 2px 8px #0002;background:var(--chrome-glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-app-region:no-drag;z-index:22}
+ /* Continue just the wallpaper beneath the dock. Keep controls in the visible space. */
+ .browser-shell[data-phone-home] .web-stage{bottom:0}
+ .browser-shell[data-phone-home] .start-scroll{bottom:var(--phone-bottom)}
+ .browser-shell .titlebar{
+   position:absolute;top:auto;bottom:var(--dock-base);
+   left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
+   width:auto;max-width:560px;margin-inline:auto;box-sizing:border-box;height:var(--dock-height);
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:48px 48px;
+   gap:2px 0;padding:10px 7px 4px;align-items:center;border:0;border-radius:30px;
+   -webkit-app-region:no-drag;z-index:22;background:var(--chrome-glass)
+ }
  .browser-shell .titlebar :is(.traffic-space,.title-actions,.keyhint,.reload),.browser-shell :is(.work-rail,.tab-spine,.edge-zone){display:none}
- .browser-shell .titlebar .navigation .reload{display:none}
- .browser-shell .navigation,.phone-controls{display:flex;flex:none;align-items:center;gap:0;margin:0;padding:0}
- .browser-shell .navigation .tool,.phone-controls>button{width:40px;height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--ink);border:0;border-radius:9999px;cursor:pointer}
- .phone-controls .counter{font:600 13px/1 -apple-system,sans-serif;border:1.5px solid currentColor;border-radius:5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 2px;font-variant-numeric:tabular-nums}
- .browser-shell .address-form{flex:1;min-width:0;max-width:none;width:auto;height:40px;margin:0;padding:0 7px;gap:3px;grid-column:auto}
- .browser-shell .address-form input{font-size:16px;width:100%;min-width:0}.browser-shell .address-shield{min-width:21px;width:21px;padding:1px}
+ .browser-shell .titlebar .navigation .tool.reload{display:none}
+ .browser-shell .titlebar :is(.navigation,.phone-controls){
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-row:2;
+   align-items:center;width:100%;height:48px;min-width:0;gap:0;margin:0;padding:0
+ }
+ .browser-shell .titlebar .navigation{grid-column:1}
+ .browser-shell .phone-controls{grid-column:2}
+ .browser-shell .titlebar .navigation .tool,.browser-shell .phone-controls>button{
+   width:100%;height:48px;padding:0;display:grid;place-items:center;
+   background:transparent;color:var(--ink);border:0;border-radius:9999px;cursor:pointer
+ }
+ .browser-shell .navigation .tool svg{width:20px;height:20px}
+ .browser-shell .titlebar .navigation .tool:enabled:active,.phone-controls>button:active{background:var(--hover)}
+ .phone-controls .counter{
+   font:600 13px/1 -apple-system,sans-serif;border:1.75px solid currentColor;border-radius:7px;
+   min-width:23px;height:23px;display:grid;place-items:center;padding:0 3px;font-variant-numeric:tabular-nums
+ }
+ .browser-shell .titlebar .address-form{
+   grid-column:1/-1;grid-row:1;min-width:0;max-width:none;width:100%;height:48px;
+   margin:0;padding:0 2px;gap:0;display:flex;align-items:center
+ }
+ .browser-shell .address-form input{font-size:16px;min-width:0;flex:1 1 0;height:44px}
+ .browser-shell .address-form :is(.address-shield,.phone-tutor){
+   display:grid;place-items:center;flex:0 0 44px;min-width:44px;height:44px;padding:0;
+   border:0;border-radius:50%;color:inherit;background:transparent
+ }
+ .browser-shell .address-form .phone-tutor{
+   cursor:pointer;background:radial-gradient(circle,#8d9cff40 0,#a389ff2e 55%,transparent 58%)
+ }
+ .browser-shell .address-form .phone-tutor:active{background:var(--hover)}
  .browser-shell .address-error{top:auto;bottom:calc(100% + 6px)}.browser-shell .transfer-pill{bottom:calc(var(--phone-bottom) + 9px)}
  .browser-shell .news-grid{grid-template-columns:minmax(0,1fr)}.browser-shell .shell-toast{bottom:calc(var(--phone-bottom) + 8px)}
  .phone-overview{position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:none;height:100%;max-height:none;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));margin:0;overflow:auto;border:0;color:var(--ink);background:var(--floor);font:14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
@@ -26,4 +68,3 @@
  .phone-close{position:absolute;right:0;top:0;width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;color:inherit}.phone-close svg{border-radius:50%;padding:3px;width:21px;height:21px;background:var(--floor)}
  .phone-destinations{gap:1px 12px;border-top:.5px solid var(--line);margin-top:6px}.phone-destinations button{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 7px;text-align:left;color:inherit;background:transparent;border:0;border-bottom:.5px solid var(--line)}
 }
-@media(max-width:370px){.browser-shell .navigation .tool,.phone-controls>button{width:35px}.browser-shell .address-shield{display:none}}

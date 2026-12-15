@@ -30,12 +30,13 @@ export interface Prefs {
   showNews: boolean;
   googleSuggestions:boolean;
   showForecast:boolean;
+  phoneDoodles:boolean;
   temperatureUnit:'C'|'F';
 }
 export const DEFAULT_PREFS: Prefs = {
   launchBackdrop: 'Live Wallpaper Veil', launchReaction: 'Crisp',
   theme: 'system', glassMaterial:'clear', blur: 32, opacity: 0.76, gesture: 'edge', depth: 0.62,
-  fingerprint:true, privateNetwork:true, rejectCookies:true, shield: true, doNotTrack: true, eco: true, wallpaperTheme: 'Curated', showStartAds: true, showNews: true, googleSuggestions:false, showForecast:true, temperatureUnit:'C',
+  fingerprint:true, privateNetwork:true, rejectCookies:true, shield: true, doNotTrack: true, eco: true, wallpaperTheme: 'Curated', showStartAds: true, showNews: true, googleSuggestions:false, showForecast:true, phoneDoodles:true, temperatureUnit:'C',
 };
 
 type Glyph = 'glass' | 'dock' | 'shield' | 'leaf' | 'close' | 'arrow' | 'note' | 'page' | 'check';
@@ -141,7 +142,8 @@ export function Settings({prefs, onChange, group, query, onPasswords, onReplayLa
     {group:'Appearance', terms:'Glass blur', control:<Range label="Glass blur" min={0} max={80} step={1} value={prefs.blur} display={prefs.blur+' px'} onChange={v=>update('blur',v)}/>},
     {group:'Appearance', terms:'Glass opacity transparency', control:<Range label="Glass opacity" min={0.15} max={1} step={0.01} value={prefs.opacity} display={Math.round(prefs.opacity*100)+'%'} onChange={v=>update('opacity',v)}/>},
     {group:'New Tab & Discover', terms:'Wallpaper theme photography background my photos custom add image upload '+wallpaperThemes.join(' '), control:
-      <WallpaperSettings theme={prefs.wallpaperTheme} onTheme={theme=>update('wallpaperTheme',theme)}/>},
+      <WallpaperSettings theme={prefs.wallpaperTheme} onTheme={theme=>update('wallpaperTheme',theme)}
+        doodles={prefs.phoneDoodles} onDoodles={enabled=>update('phoneDoodles',enabled)}/>},
     {group:'New Tab & Discover', terms:'Show time weather five day forecast widget city clock', control:
       <Switch label="Show time and weather" detail="Show the local clock and five-day forecast on New Tab. Automatic location uses your approximate city from GeoJS." checked={prefs.showForecast} onChange={()=>update('showForecast',!prefs.showForecast)}/>},
     {group:'New Tab & Discover', terms:'Weather temperature units Celsius Fahrenheit', control:

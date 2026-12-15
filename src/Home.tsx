@@ -13,11 +13,14 @@ import type {Workspace} from './session'
 import type {TemperatureUnit, WeatherReading} from './useForecast'
 import {selectWallpaper, useWallpaper, type WallpaperTheme} from './wallpapers'
 import './start-stage.css'
+import PhoneDoodles from './PhoneDoodles'
 import {AddWallpaper, nextPersonalWallpaper, usePersonalWallpapers} from './PersonalWallpapers'
 
 const Discover = lazy(() => import('./Discover'))
 
 type Props = {
+  phone:boolean
+  doodles:boolean
   forecast?: WeatherReading
   unit: TemperatureUnit
   workspace: Workspace
@@ -128,7 +131,7 @@ function FavoriteControl({favorites, edit, open, context}: {favorites: Site[]; e
   </div>
 }
 
-export default function Home({forecast,unit,workspace,wallpaperTheme,showAds,showNews,googleSuggestions,openTabs,busy,
+export default function Home({phone,doodles,forecast,unit,workspace,wallpaperTheme,showAds,showNews,googleSuggestions,openTabs,busy,
   onTutor,onWorkspaces,onSplit,onNavigate,onOpenTab,onNewsChange,onNewsSettings,onWallpaperSettings}: Props) {
   const glass = useOpticalGlass()
   const data = useStartData(), pins = data.shortcuts[workspace]
@@ -152,11 +155,14 @@ export default function Home({forecast,unit,workspace,wallpaperTheme,showAds,sho
     if (!ctx) return
     const page = image.closest('.start-page')
     const toolbar = page?.closest('.browser-shell')?.querySelector('.titlebar')
-    const pills = [
+    // Sample each corner independently, since the sky and foreground can differ.
+    const corners = phone && doodles ? ['sky-stars','sky-plane','hill-lines','tide-lines'] : []
+    const samples = [
       {name:'left', el:toolbar?.querySelector('.navigation')},
       {name:'center', el:toolbar?.querySelector('.address-form')},
       {name:'right', el:toolbar?.querySelector('.title-actions')},
       {name:'forecast', el:page?.querySelector('.forecast-pill')},
+      ...corners.map(name => ({name, el:page?.querySelector('.phone-doodles .'+name)})),
     ]
     function sample() {
       if (!image || !ctx || !image.complete || !image.naturalWidth) return
@@ -169,16 +175,18 @@ export default function Home({forecast,unit,workspace,wallpaperTheme,showAds,sho
         const scale = Math.max(frame.width / image.naturalWidth, frame.height / image.naturalHeight)
         const cropX = (image.naturalWidth - frame.width / scale) / 2
         const cropY = (image.naturalHeight - frame.height / scale) * .46
-        const brightSky = pills.filter(({el}) => {
+        const brightSky = samples.filter(({name,el}) => {
           const box = el?.getBoundingClientRect()
           if (!box || !box.width || !box.height) return false
           const midX = box.left + box.width / 2, midY = box.top + box.height / 2
-          if (midX < frame.left || midX >= frame.right || midY < frame.top || midY >= frame.top + frame.height / 2) return false
+          const corner = corners.includes(name)
+          const limit = corner ? frame.bottom : frame.top + frame.height / 2
+          if (midX < frame.left || midX >= frame.right || midY < frame.top || midY >= limit) return false
           const left = Math.max(box.left, frame.left), right = Math.min(box.right, frame.right)
           const top = Math.max(box.top, frame.top), bottom = Math.min(box.bottom, frame.bottom)
           ctx.drawImage(image, cropX + (left - frame.left) / scale, cropY + (top - frame.top) / scale,
             (right - left) / scale, (bottom - top) / scale, 0, 0, 16, 4)
-          return medianBrightness(ctx.getImageData(0, 0, 16, 4).data) >= 180
+          return medianBrightness(ctx.getImageData(0, 0, 16, 4).data) >= (corner ? 145 : 180)
         }).map(pill => pill.name).join(' ')
         setScene(previous => previous?.url === activePhoto && previous.tone === tone && previous.brightSky === brightSky
           ? previous : {url:activePhoto, tone, brightSky})
@@ -186,11 +194,11 @@ export default function Home({forecast,unit,workspace,wallpaperTheme,showAds,sho
     }
     const observer = new ResizeObserver(sample)
     observer.observe(image)
-    for (const {el} of pills) if (el) observer.observe(el)
+    for (const {el} of samples) if (el) observer.observe(el)
     image.addEventListener('load', sample)
     sample()
     return () => {observer.disconnect(); image.removeEventListener('load', sample)}
-  }, [activePhoto, showLive, !!forecast])
+  }, [activePhoto, showLive, !!forecast, phone, doodles])
   const photo = showLive ? wallpaper.online : wallpaper.offline
   const [typing,setTyping] = useState(false)
   const [menu,setMenu]=useState<ShortcutTarget>()
@@ -269,7 +277,8 @@ export default function Home({forecast,unit,workspace,wallpaperTheme,showAds,sho
     </div>
     <div ref={scroller} className="start-scroll" onScroll={e=>e.currentTarget.toggleAttribute('data-scrolled', e.currentTarget.scrollTop>8)}>
       <div className="start-hero focus-stage">
-        {forecast && <ForecastPill reading={forecast} unit={unit} onOpen={onOpenTab}/>}
+        {phone && doodles && <PhoneDoodles/>}
+        {forecast && <ForecastPill compact={phone} reading={forecast} unit={unit} onOpen={onOpenTab}/>}
         <div className="start-stack">
           <header className="start-signature">
             <CloverLens filterId={glass.filterId} typing={typing} busy={busy} discoverVisible={expanded}
