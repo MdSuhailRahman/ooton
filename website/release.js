@@ -1,17 +1,17 @@
 window.OOTON_RELEASE = {
-  "version": "1.2.9",
+  "version": "1.3.0",
   "platforms": {
     "mac": {
-      "filename": "OOton-1.2.9-Mac.dmg",
-      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Mac.dmg",
-      "sha256": "632135b1cf8077652973682d7d5cca049e0fdd68325bcb4b9333f61be37d8e28",
-      "bytes": 142016027
+      "filename": "OOton-1.3.0-Mac.dmg",
+      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Mac.dmg",
+      "sha256": "87903a5d46523f3515f9555f7ca4a77a522757956e50257c9c1a591508763560",
+      "bytes": 142011791
     },
     "windows": {
-      "filename": "OOton-1.2.9-Setup.exe",
-      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Setup.exe",
-      "sha256": "5c1c13ebd80758f4fa9af584da618ec11becbc27b62fd7d77d36f0e7a198559d",
-      "bytes": 140708569
+      "filename": "OOton-1.3.0-Setup.exe",
+      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Setup.exe",
+      "sha256": "cb9f7a9677d2e07e6c25f86d6c05b6162ef553846ec2936fb10cd9fb984686d8",
+      "bytes": 140712728
     }
   }
 };

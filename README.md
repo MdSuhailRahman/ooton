@@ -2,11 +2,21 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Setup.exe)** · **[Mac with Apple silicon · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Mac.dmg)** · **[Android · 1.2.9](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Android.apk)** · [PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) · [Full source ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-Source.zip) · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.2.9)
+**[Windows x64 · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Setup.exe)** · **[Mac with Apple silicon · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Mac.dmg)** · **[Android · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.0)
+
+**Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as the previous release.
 
 ![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
 
-## What changed in 1.2.9
+## Security changes in 1.3.0
+
+- OOton removes `token`, `code`, `password` and `key` from saved history URLs, including repeated and mixed-case names. The page still receives its original URL. Existing history is cleaned when each profile reads it.
+- Android shares files only from dedicated downloads folders in the app’s private cache and file storage.
+- Desktop tabs route web links to OOton and limit attachment previews to blank documents and same-origin blobs. Website permission requests must come from the active document in an owned tab.
+- Production builds omit the development WebSocket rule.
+- Capacitor is now 7.6.11. The Capacitor CLI uses tar 8.0.2. Both the full and production npm dependency audits reported zero alerts at build time.
+
+## Using OOton
 
 Inactive tabs now appear as colored glass slivers in the top bar. Hover over one or move to it with the arrow keys to see its icon, title and close button. The active tab stays open while you look. Click a group name such as **Study** to fold or unfold its tabs.
 
@@ -22,7 +32,7 @@ To hide or restore the hand-drawn stars, paper plane, mountains and waves, swipe
 
 ## Tabs and tools
 
-**Desktop** opens with a floating row of tabs below the address bar. Choose your profile at the top right, then **Tabs → Vertical** to restore the right spine. Press **Option T** on Mac or **Alt T** on Windows to switch back. OOton remembers the layout in each profile.
+**Desktop** opens with a floating row of tabs below the address bar. Right-click any tab and choose **Switch to Vertical Tabs** or **Switch to Horizontal Tabs**. You can also use **View → Change Tab Orientation**, the **Tabs** setting in the profile menu, **Option T** on Mac or **Alt T** on Windows. OOton remembers the layout in each profile.
 
 **On a phone**, swipe up from the bottom bar or tap its handle for profiles, wallpapers and top/bottom Split View. Drag the divider to resize the pages. Tap the tab count to see two columns of cards. Tap **Group** on a card to create a color group or pick an existing one. Swipe a card sideways to close it and tap **Undo** to reopen it. Scroll down on supported pages to shrink the bar, then scroll up or tap the pill to expand.
 
@@ -80,7 +90,9 @@ Right-click a tab and choose **Add to New Group**. Give it a name and choose Blu
 
 Reopen restores the last 15 closed tabs per profile, one at a time. Page position depends on the site loading the same content again.
 
-## Run the 1.2.9 source code
+## Run the public 1.2.9 example
+
+The 1.3.0 implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.0.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -97,14 +109,14 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install the 1.2.9 preview
+## Install OOton 1.3.0
 
-The Windows installer is unsigned and has not been tested on a Windows PC. The Mac app has a local signature and has not been notarized by Apple. Check the download against the SHA-256 value on the release page before opening it. Stop if the hash differs or the system reports malware.
+Compare the SHA-256 hash of your download with the release notes. Stop if the values differ or your system reports malware.
 
 - **Windows** — Close OOton, run Setup and choose a destination folder.
 - **macOS** — On an Apple silicon Mac, open the DMG and drag OOton into Applications.
 - **Android** — Download the signed APK on your phone, verify the checksum, open it from Files and choose Install. If Android asks for permission to install from this source, grant it only for this installation and turn it off afterward. Keep Android System WebView updated. The package is `com.mdsuhailrahman.ooton`. Web browsing requires HTTPS. Separate site sessions for extra profiles require WebView multi-profile support.
-- **iPhone / iPad** — The PWA ZIP is a static website bundle. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
+- **iPhone / iPad** — The [earlier 1.2.9 PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) is a separate static website bundle. This release covers the three installers above. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
 
 Android updates use the signed APK from the release page. An installed PWA receives changes from its web host.
 
