@@ -9,14 +9,15 @@
 }
 .launch-reveal[data-backdrop="Obsidian Studio"] {background-color:#0a0b0e}
 .launch-reveal[data-backdrop="Adaptive Glass"] .launch-veil {background:var(--chrome-glass)}
-.launch-signature {position:relative;width:clamp(140px,18vw,230px);display:grid;justify-items:center;gap:10px}
+.launch-signature {position:relative;width:clamp(112px,16vw,140px);max-width:92%;display:grid;filter:drop-shadow(0 1px 4px #0007);color-scheme:dark}
+.launch-signature > * {grid-area:1/1}
 .launch-rings {display:grid;width:100%}
 .launch-rings img {grid-area:1/1;display:block;width:100%;height:auto}
-.launch-ring-left {transform-origin:32% 55%;
+.launch-ring-left {transform-origin:29% 29%;
   animation:launch-jiggle calc(var(--launch-duration) - 230ms) ease-out 210ms both}
-.launch-ring-right {transform-origin:68% 55%;
+.launch-ring-right {transform-origin:70% 29%;
   animation:launch-jiggle calc(var(--launch-duration) - 230ms) ease-out 230ms both}
-.launch-impact {width:51%;animation:launch-impact calc(var(--launch-duration) - 210ms) ease-out 210ms both}
+.launch-impact {width:100%;animation:launch-impact calc(var(--launch-duration) - 210ms) ease-out 210ms both}
 .launch-impact img {display:block;width:100%;height:auto;animation:launch-ton 100ms cubic-bezier(.05,.9,.2,1) 110ms both}
 @keyframes launch-ton {
   from {opacity:0;transform:translateY(35%) scale(1.12,.92)}
@@ -29,10 +30,10 @@
 @media(prefers-reduced-motion:reduce){.launch-reveal{display:none}}
 
 .launch-reveal {--launch-duration:360ms;z-index:3}
-.browser .launch-signature {width:39%}
+.browser .launch-signature {width:23%}
 .preview-switch {flex-wrap:wrap}
 .opening-action {display:flex;justify-content:center;margin:8px 0}
 .opening-action button {font:inherit;font-size:13px;color:var(--paper);background:#26302c;border:1px solid #4e5c57;padding:6px 16px;border-radius:20px}
 .opening-action button:hover {background:#323f39}
 .launch-reveal {background-image:linear-gradient(#15202425,#10202666),url("assets/waterfront.jpg")}
-@media(max-width:760px){.browser .launch-signature{width:36%}}
+@media(max-width:760px){.browser .launch-signature{width:23%}}

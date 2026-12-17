@@ -1,16 +1,17 @@
 (() => {
   const release = window.OOTON_RELEASE || {version: '1.2.0', platforms: {}}
-  const label = {mac: 'Mac', windows: 'Windows'}
-  const ext = {mac: '.dmg', windows: '.exe'}
-  const arch = {mac: 'Apple silicon', windows: 'x64'}
+  const label = {mac: 'Mac', windows: 'Windows', android: 'Android'}
+  const ext = {mac: '.dmg', windows: '.exe', android: '.apk'}
+  const arch = {mac: 'Apple silicon', windows: 'x64', android: 'Android'}
   const instructions = {
+    android: ['Check the SHA-256 checksum of the downloaded APK.', 'Open the APK in Files and choose Install.', 'If you enabled installation from this source, turn that permission off again.'],
     mac: ['Open the downloaded .dmg file.', 'Drag OOton onto Applications in the installer window.', 'Open Applications and launch OOton.'],
     windows: ['Find the downloaded .exe in Downloads.', 'Open the installer and follow its setup instructions.', 'Launch OOton and choose your profile.']
   }
   const id = key => document.getElementById(key)
   const link = id('download-link')
   const system = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
-  let os = /^win/i.test(system) ? 'windows' : 'mac'
+  let os = /android/i.test(system+' '+navigator.userAgent) ? 'android' : /^win/i.test(system) ? 'windows' : 'mac'
   function setPlatform(platform) {
     os = platform
     const file = release.platforms[os]

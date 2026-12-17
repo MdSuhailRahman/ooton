@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="384" viewBox="44 18 86 96" role="img" aria-labelledby="name">
+  <title id="name">OOton</title>
+  <style>
+    :root { color: #4c6355 }
+    @media (prefers-color-scheme: dark) { :root { color: #edf6e9 } }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <path id="left" d="M83.4 26.3 C79.1 22.6 72.4 23.9 67.6 25.4 C60.9 27.5 55.5 29.7 51.9 35.3 C47.5 42.2 48.1 50.1 51.1 57.1 C54.2 64.3 61.5 68.1 69.2 68.6 C77.8 69.1 84.3 65.7 88.5 58.5 C92.9 51 94.8 44.3 91.8 36.8"/>
+  </g>
+</svg>

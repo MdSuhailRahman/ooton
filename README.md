@@ -1,12 +1,18 @@
-# OOton
+<p align="center">
+  <img src="public/art/ooton-logo.svg" alt="OOton" width="164" />
+</p>
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Setup.exe)** · **[Mac with Apple silicon · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Mac.dmg)** · **[Android · 1.3.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.0/OOton-1.3.0-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.0)
+**[Windows x64 · 1.3.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.1/OOton-1.3.1-Setup.exe)** · **[Mac with Apple silicon · 1.3.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.1/OOton-1.3.1-Mac.dmg)** · **[Android · 1.3.1](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.1/OOton-1.3.1-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.1)
 
 **Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as the previous release.
 
-![OOton New Tab with floating Liquid Glass controls over the Venetian waterfront](liquid-glass.jpg)
+## What’s new in 1.3.1
+
+The new mark stacks **ton** under two interlocking loops. On New Tab, click the left loop to search, the right loop to open Visual Tutor or **ton** to show Discover. The strokes adjust to the wallpaper. The [full logo](public/art/ooton-logo.svg) and [OO icon](public/art/ooton-icon.svg) are drawn entirely with SVG paths.
+
+**Software Update** is now visible in Settings. On desktop, you can also open it from the profile menu. Android links to the latest signed APK. The web app checks the site that hosts it.
 
 ## Security changes in 1.3.0
 
@@ -69,13 +75,13 @@ On New Tab, the controls stay in view. When the dock, tab rail or top-right cont
 
 Open a second page beside the first. Drag the divider to give a reference, article or video more room without switching tabs.
 
-![Split View with New Tab on the left and Appearance settings on the right](split-view.jpg)
+[Earlier Split View preview](split-view.jpg)
 
 ## Tab Groups
 
 Right-click a tab and choose **Add to New Group**. Give it a name and choose Blue, Emerald, Amber, Rose or Violet. Click the group header to fold its tabs without closing them. Each profile keeps its own groups.
 
-![OOton tab rail with Design and Research expanded and Media collapsed](tab-groups.jpg)
+[Earlier Tab Groups preview](tab-groups.jpg)
 
 ## Shortcuts
 
@@ -92,7 +98,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 ## Run the public 1.2.9 example
 
-The 1.3.0 implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.0.
+The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.1.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -109,7 +115,7 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install OOton 1.3.0
+## Install OOton 1.3.1
 
 Compare the SHA-256 hash of your download with the release notes. Stop if the values differ or your system reports malware.
 
@@ -120,6 +126,8 @@ Compare the SHA-256 hash of your download with the release notes. Stop if the va
 
 Android updates use the signed APK from the release page. An installed PWA receives changes from its web host.
 
-Choose **Check for Updates** in the OOton menu on macOS or the Help menu on Windows. OOton checks for newer releases, verifies the signed update details and installer hash, then opens the installer with your approval.
+If you’re running 1.3.0 on desktop, choose **OOton → Check for Updates** on macOS or **Help → Check for Updates** on Windows. If that command is missing, use the installer links above.
+
+In 1.3.1, open **Settings → Software Update → Check for Updates**. Desktop builds check at startup and every four hours. When you approve a download, OOton verifies the signed update details and installer hash before opening the installer.
 
 [Browse previous releases and their source code](https://github.com/MdSuhailRahman/ooton/releases)
