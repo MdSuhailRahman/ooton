@@ -4,13 +4,20 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.3.2](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.2/OOton-1.3.2-Setup.exe)** · **[Mac with Apple silicon · 1.3.2](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.2/OOton-1.3.2-Mac.dmg)** · **[Android · 1.3.2](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.2/OOton-1.3.2-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.2)
+**[Windows x64 · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Setup.exe)** · **[Mac with Apple silicon · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Mac.dmg)** · **[Android · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.3)
 
 **Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as the previous release.
 
-## What’s new in 1.3.2
+## What’s new in 1.3.3
 
-**Updating from 1.3.1?** Choose **OOton → Check for Updates** on Mac or **Help → Check for Updates** on Windows. You can also open **Settings → Software Update → Check for Updates**. Choose **Download and Open** and follow the installer instructions.
+- **Protection overview on desktop New Tab.** The shield in the upper left shows how many tracker requests OOton blocked and how many supported cookie pop-ups it rejected. Click it to open **Browser tools → Activity** for a timeline and site permissions.
+- **Clearer Browser tools buttons.** Selected sections and primary actions now use white text on deep green. The labels stay readable when the wallpaper is bright and the app theme is dark, or vice versa.
+
+**Updating from 1.3.2?** Open **OOton → Check for Updates** on Mac or **Help → Check for Updates** on Windows. You can also use **Settings → Software Update → Check for Updates**. Save your work, choose **Download and Open**, and follow the installer prompts.
+
+[Release notes and checksums for 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.3)
+
+## Changes in 1.3.2
 
 - **Software Update** is now near the top of the profile menu and in the phone utilities sheet. The desktop profile button shows a dot when an update is available.
 - **Noah Doodle** is an optional New Tab companion. Enable it in **Settings → New Tab & Discover** for each profile. Tap Noah, press Enter or drag sideways for a blink. Reduced motion keeps Noah still.
@@ -18,7 +25,7 @@ Group related tabs, compare two pages side by side and keep your place when you 
 - **Workspace** lets you save and restore groups of tabs, run two searches side by side and present a page without browser controls. You can put idle desktop tabs to sleep. Save unsent work first.
 - **Tutor** highlights a matching passage in the text you provided.
 
-[See the full release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.2)
+[Release notes and checksums for 1.3.2](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.2)
 
 ## Changes in 1.3.1
 
@@ -110,7 +117,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 ## Run the public 1.2.9 example
 
-The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.2.
+The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.3.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -127,7 +134,7 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install OOton 1.3.2
+## Install OOton 1.3.3
 
 Compare the SHA-256 hash of your download with the release notes. Stop if the values differ or your system reports malware.
 
