@@ -1,23 +1,23 @@
 window.OOTON_RELEASE = {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "platforms": {
     "mac": {
-      "filename": "OOton-1.3.3-Mac.dmg",
-      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Mac.dmg",
-      "sha256": "6ba061af7c76c65e89fe988fcff3a9e5e6f9304065aed30e782773c3c77c3c2a",
-      "bytes": 138717456
+      "filename": "OOton-1.3.4-Mac.dmg",
+      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Mac.dmg",
+      "sha256": "b8f2cb86a88d622c0aef2f96438eac2805d208bc577e948d5c2894e7016b2cff",
+      "bytes": 138718225
     },
     "windows": {
-      "filename": "OOton-1.3.3-Setup.exe",
-      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Setup.exe",
-      "sha256": "783f4ebd30c7270109a5a91ed96d5e3406c70822cb66b0d62a61ce7f505c350a",
-      "bytes": 138227112
+      "filename": "OOton-1.3.4-Setup.exe",
+      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Setup.exe",
+      "sha256": "450740effad8270b9758d4053007d0acb3f98fa6cc79bc16598f5fa52c016126",
+      "bytes": 138229088
     },
     "android": {
-      "filename": "OOton-1.3.3-Android.apk",
-      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Android.apk",
-      "sha256": "6d83dc6780d78a015dc48c3ce51a42079034d3e38fbe8162ba8cbdaf8027404f",
-      "bytes": 30678109
+      "filename": "OOton-1.3.4-Android.apk",
+      "url": "https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Android.apk",
+      "sha256": "f0a1e2b6921c88d9e0ede077a39c8781be83cfd4d14fcc2c4dc135cd8e693c70",
+      "bytes": 30682205
     }
   }
 };

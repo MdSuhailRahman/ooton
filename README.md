@@ -4,16 +4,24 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Setup.exe)** · **[Mac with Apple silicon · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Mac.dmg)** · **[Android · 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.3/OOton-1.3.3-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.3)
+**[Windows x64 · 1.3.4](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Setup.exe)** · **[Mac with Apple silicon · 1.3.4](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Mac.dmg)** · **[Android · 1.3.4](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.4/OOton-1.3.4-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.4)
 
 **Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as the previous release.
 
-## What’s new in 1.3.3
+## What’s new in 1.3.4
 
-- **Protection overview on desktop New Tab.** The shield in the upper left shows how many tracker requests OOton blocked and how many supported cookie pop-ups it rejected. Click it to open **Browser tools → Activity** for a timeline and site permissions.
+- **Protection history on desktop.** Open a new tab and click the shield below Favorites, to the left of Discover. A panel slides up with counts of tracker requests blocked and supported cookie pop-ups rejected. Press **Esc** or click the down arrow to close it.
+- **All time** shows daily totals. Older versions saved counts without dates, so those appear under **Earlier**. Choose **Recent** for a minute-by-minute view of recent activity in this session.
+- OOton saves dates and counts locally for each profile. Protection history leaves out site names and URLs. Guest counts disappear when the session ends.
+
+**Updating from 1.3.3?** Open **OOton → Check for Updates** on Mac or **Help → Check for Updates** on Windows. You can also use **Settings → Software Update → Check for Updates**. Save your work and select **Download and Open**. On Mac, quit OOton before dragging the new app into Applications. On Windows, follow the installer prompts.
+
+[Release notes and checksums for 1.3.4](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.4)
+
+## Changes in 1.3.3
+
+- **Protection overview on desktop New Tab.** Version 1.3.3 introduced the tracker and cookie pop-up counters. You can still open **Browser tools → Activity** for a timeline and site permissions.
 - **Clearer Browser tools buttons.** Selected sections and primary actions now use white text on deep green. The labels stay readable when the wallpaper is bright and the app theme is dark, or vice versa.
-
-**Updating from 1.3.2?** Open **OOton → Check for Updates** on Mac or **Help → Check for Updates** on Windows. You can also use **Settings → Software Update → Check for Updates**. Save your work, choose **Download and Open**, and follow the installer prompts.
 
 [Release notes and checksums for 1.3.3](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.3)
 
@@ -117,7 +125,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 ## Run the public 1.2.9 example
 
-The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.3.
+The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.4.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -134,7 +142,7 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install OOton 1.3.3
+## Install OOton 1.3.4
 
 Compare the SHA-256 hash of your download with the release notes. Stop if the values differ or your system reports malware.
 
