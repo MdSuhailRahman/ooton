@@ -10,15 +10,33 @@ Group related tabs, compare two pages side by side and keep your place when you 
 
 ## What’s new in 1.5.0
 
-**OOton Run** works offline. Type `ooton://run` in the address bar. Pick **Drive** to start the highway game or **Garage** to preview paint and wheels on the Rowen Noah. Collect coins, avoid obstacles and look for the Bangladesh stretch at 5 km.
+**Updating on desktop?** Open **Settings → Software Update → Check for Updates**, select **Download and Open** and follow the installer prompts. On Android, use the signed APK linked above.
+
+### OOton Run
+
+Type `ooton://run` in the address bar and choose **Drive**. Collect coins, dodge obstacles and look for the Bangladesh stretch at 5 km. You can play offline.
 
 ![OOton Run gameplay with the white Rowen Noah collecting coins on a desert highway](ooton-run.jpg)
 
 Steer with **A** and **D**, jump with **Space** and brake with **S**. On a phone, use the on-screen controls.
 
-Try `ooton://error-gallery` to preview the new roadside scenes. Under **Settings → Appearance → Error Page Appearance**, choose Cinematic, Reduced or Classic. Security warnings stay separate from the game.
+### Noah’s Garage
 
-**Updating on desktop?** Open **Settings → Software Update → Check for Updates**, select **Download and Open** and follow the installer prompts. On Android, use the signed APK linked above.
+Choose **Garage** on the OOton Run start screen. Select a part to preview it on the Rowen Noah before spending your coins. Use **Lights** to see the taillights glow.
+
+![White Rowen Toyota Noah in the garage at sunset, with five upgrades to preview](ooton-garage.jpg)
+
+<p align="center">
+  <a href="ooton-midnight.jpg"><img src="ooton-midnight.jpg" width="42%" alt="Midnight Black paint selected in the garage for 1,000 coins" /></a>
+  <a href="ooton-split.jpg"><img src="ooton-split.jpg" width="42%" alt="Split View with the garage on the left and the OOton Run start screen on the right" /></a>
+  <a href="ooton-phone.jpg"><img src="ooton-phone.jpg" width="12.4%" alt="Phone layout with the garage controls directly below the Noah" /></a>
+</p>
+
+<p align="center"><a href="ooton-midnight.jpg">Midnight Black</a> · <a href="ooton-split.jpg">Split View</a> · <a href="ooton-phone.jpg">Phone layout</a></p>
+
+### Roadside scenes
+
+Try `ooton://error-gallery` to preview the new roadside scenes. Under **Settings → Appearance → Error Page Appearance**, choose Cinematic, Reduced or Classic. Security warnings stay separate from the game.
 
 ## Changes in 1.4.0 on Mac and Windows
 
