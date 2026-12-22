@@ -4,11 +4,23 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.4.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.4.0/OOton-1.4.0-Setup.exe)** · **[Mac with Apple silicon · 1.4.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.4.0/OOton-1.4.0-Mac.dmg)** · **[Android · 1.3.5](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.5/OOton-1.3.5-Android.apk)** · [Desktop release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.4.0)
+**[Windows x64 · 1.5.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.5.0/OOton-1.5.0-Setup.exe)** · **[Mac with Apple silicon · 1.5.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.5.0/OOton-1.5.0-Mac.dmg)** · **[Android · 1.5.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.5.0/OOton-1.5.0-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.5.0)
 
-**Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android remains on [1.3.5](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.5).
+**Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as 1.3.5.
 
-## What’s new in 1.4.0 on Mac and Windows
+## What’s new in 1.5.0
+
+**OOton Run** works offline. Type `ooton://run` in the address bar. Pick **Drive** to start the highway game or **Garage** to preview paint and wheels on the Rowen Noah. Collect coins, avoid obstacles and look for the Bangladesh stretch at 5 km.
+
+![OOton Run gameplay with the white Rowen Noah collecting coins on a desert highway](ooton-run.jpg)
+
+Steer with **A** and **D**, jump with **Space** and brake with **S**. On a phone, use the on-screen controls.
+
+Try `ooton://error-gallery` to preview the new roadside scenes. Under **Settings → Appearance → Error Page Appearance**, choose Cinematic, Reduced or Classic. Security warnings stay separate from the game.
+
+**Updating on desktop?** Open **Settings → Software Update → Check for Updates**, select **Download and Open** and follow the installer prompts. On Android, use the signed APK linked above.
+
+## Changes in 1.4.0 on Mac and Windows
 
 **Deepsearch** searches a local collection in English and Bengali, even offline. It starts with 21 documents covering science, energy and OOton. Google remains the default for web searches.
 
@@ -142,7 +154,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 ## Run the public 1.2.9 example
 
-GitHub’s automatic source archives contain the earlier 1.2.9 example. The 1.3.x and 1.4.0 implementations stay private. Use the download links at the top of this page for the current installers.
+GitHub’s automatic source archives contain the earlier 1.2.9 example. The implementation for later versions stays private. Use the download links at the top of this page for the current installers.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -168,7 +180,7 @@ Compare the SHA-256 hash of your download with the release notes. Stop if the va
 - **Android** — Download the signed APK on your phone, verify the checksum, open it from Files and choose Install. If Android asks for permission to install from this source, grant it only for this installation and turn it off afterward. Keep Android System WebView updated. The package is `com.mdsuhailrahman.ooton`. Web browsing requires HTTPS. Separate site sessions for extra profiles require WebView multi-profile support.
 - **iPhone / iPad** — The [earlier 1.2.9 PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) is a separate static website bundle. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
 
-Android updates use the signed APK from the [Android 1.3.5 release](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.5). An installed PWA receives changes from its web host.
+Android updates use the signed APK from the [Android 1.5.0 release](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.5.0). An installed PWA receives changes from its web host.
 
 If you’re running 1.3.0 on desktop, choose **OOton → Check for Updates** on macOS or **Help → Check for Updates** on Windows. If that command is missing, use the installer links above.
 
