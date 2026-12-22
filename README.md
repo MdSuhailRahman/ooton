@@ -4,11 +4,22 @@
 
 Group related tabs, compare two pages side by side and keep your place when you switch tasks. OOton runs on Windows, Apple silicon Macs and Android. There is also a home-screen web app for iPhone.
 
-**[Windows x64 · 1.3.5](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.5/OOton-1.3.5-Setup.exe)** · **[Mac with Apple silicon · 1.3.5](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.5/OOton-1.3.5-Mac.dmg)** · **[Android · 1.3.5](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.5/OOton-1.3.5-Android.apk)** · [Release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.5)
+**[Windows x64 · 1.4.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.4.0/OOton-1.4.0-Setup.exe)** · **[Mac with Apple silicon · 1.4.0](https://github.com/MdSuhailRahman/ooton/releases/download/v1.4.0/OOton-1.4.0-Mac.dmg)** · **[Android · 1.3.5](https://github.com/MdSuhailRahman/ooton/releases/download/v1.3.5/OOton-1.3.5-Android.apk)** · [Desktop release notes and checksums](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.4.0)
 
-**Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android uses the same signing key as the previous release.
+**Desktop signatures are untrusted by default.** The Apple silicon app and disk image use local ad hoc signatures and have no Apple notarization. The Windows x64 app and installer use a self-signed certificate. Either system may warn you or block installation. Keep your system protections on. Android remains on [1.3.5](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.5).
 
-## What’s new in 1.3.5
+## What’s new in 1.4.0 on Mac and Windows
+
+**Deepsearch** searches a local collection in English and Bengali, even offline. It starts with 21 documents covering science, energy and OOton. Google remains the default for web searches.
+
+- In New Tab, click the Google icon and choose **Deepsearch**. OOton remembers your choice for each profile.
+- Try `!d how do hybrid engines work?` for one local search or `!g solar energy` for one Google search. Neither shortcut changes your default.
+- In **Settings → Search Engine**, choose your default, import documents or add sites you have permission to index. Web crawling is off by default.
+- Use the numbered links to check source excerpts. AI summaries require a compatible local Qwen installation.
+
+**To update**, open **Settings → Software Update → Check for Updates**. Save your work, choose **Download and Open** and follow the installer prompts.
+
+## Changes in 1.3.5
 
 On Mac and Windows, the protection pill now sits in the center of New Tab, directly below **+ Favorite** and above **Discover**. Click it to see daily totals and recent activity for blocked tracker requests and rejected cookie pop-ups. Press **Esc** to close the drawer and return to the pill.
 
@@ -131,7 +142,7 @@ Reopen restores the last 15 closed tabs per profile, one at a time. Page positio
 
 ## Run the public 1.2.9 example
 
-The 1.3.x implementation stays private. GitHub’s automatic source archives contain the public repository snapshot with the earlier 1.2.9 example. Use the installers at the top of this page for 1.3.5.
+GitHub’s automatic source archives contain the earlier 1.2.9 example. The 1.3.x and 1.4.0 implementations stay private. Use the download links at the top of this page for the current installers.
 
 Use Node.js 22 or later and npm. For the Mac build, install the Xcode command-line tools for the native helpers. Run these commands in the project folder.
 
@@ -148,19 +159,19 @@ For the Android wrapper, install JDK 21 and Android SDK 35, set ANDROID_HOME, ru
 
 The optional desktop visual tutor needs separate model files. [Third-party notices](vendor/) are included with the source.
 
-## Install OOton 1.3.5
+## Install OOton
 
 Compare the SHA-256 hash of your download with the release notes. Stop if the values differ or your system reports malware.
 
 - **Windows** — Close OOton, run Setup and choose a destination folder.
 - **macOS** — On an Apple silicon Mac, open the DMG and drag OOton into Applications.
 - **Android** — Download the signed APK on your phone, verify the checksum, open it from Files and choose Install. If Android asks for permission to install from this source, grant it only for this installation and turn it off afterward. Keep Android System WebView updated. The package is `com.mdsuhailrahman.ooton`. Web browsing requires HTTPS. Separate site sessions for extra profiles require WebView multi-profile support.
-- **iPhone / iPad** — The [earlier 1.2.9 PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) is a separate static website bundle. This release covers the three installers above. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
+- **iPhone / iPad** — The [earlier 1.2.9 PWA ZIP](https://github.com/MdSuhailRahman/ooton/releases/download/v1.2.9/OOton-1.2.9-PWA.zip) is a separate static website bundle. Extract its contents into one directory on an HTTPS host. Serve JavaScript as JavaScript and .wasm as application/wasm. Open that directory’s URL in Safari, tap Share, then Add to Home Screen. Let the first load finish online to cache the app and Tutor. Websites can block embedding and cross-site scroll access. Use **Open in browser** for those pages. The PWA uses the system browser for web searches. Profiles separate app data, while the system browser handles its own website sessions.
 
-Android updates use the signed APK from the release page. An installed PWA receives changes from its web host.
+Android updates use the signed APK from the [Android 1.3.5 release](https://github.com/MdSuhailRahman/ooton/releases/tag/v1.3.5). An installed PWA receives changes from its web host.
 
 If you’re running 1.3.0 on desktop, choose **OOton → Check for Updates** on macOS or **Help → Check for Updates** on Windows. If that command is missing, use the installer links above.
 
 In 1.3.1 and later, open **Settings → Software Update → Check for Updates**. Desktop builds check at startup and every four hours. When you approve a download, OOton verifies the signed update details and installer hash before opening the installer.
 
-[Browse previous releases and their source code](https://github.com/MdSuhailRahman/ooton/releases)
+[Browse all releases](https://github.com/MdSuhailRahman/ooton/releases)

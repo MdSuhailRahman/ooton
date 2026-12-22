@@ -25,7 +25,7 @@
       link.removeAttribute('href')
       link.removeAttribute('download')
     }
-    id('release-info').textContent = 'Version '+release.version+' · '+arch[os]+(available ? ' · '+Math.round(file.bytes/1048576)+' MiB' : '')
+    id('release-info').textContent = 'Version '+(file?.version || release.version)+' · '+arch[os]+(available ? ' · '+Math.round(file.bytes/1048576)+' MiB' : '')
     id('hash-label').textContent = available ? file.filename+' · SHA-256' : 'No '+label[os]+' installer is included in this release.'
     id('checksum').textContent = available ? file.sha256 : ''
     const steps = available ? instructions[os] : ['Choose an available installer under Other platforms.']
